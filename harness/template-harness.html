@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Novora Template Harness</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        max-width: 44rem;
+        margin: 10vh auto;
+        padding: 0 1.5rem;
+        line-height: 1.6;
+        background: #101921;
+        color: #eef5f7;
+      }
+      code {
+        padding: 0.15rem 0.35rem;
+        border-radius: 4px;
+        background: #243746;
+      }
+      a {
+        color: #8ec6d2;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Novora Template Harness</h1>
+    <p>Start the checked-in runtime harness from the repository root:</p>
+    <p><code>npm run harness</code></p>
+    <p>Then open <a href="/template-harness.html">/template-harness.html</a> on the local harness server.</p>
+    <p>
+      The harness uses the same package loader, MessagePort handshake, heartbeat, and snapshot flow as the Novora host.
+    </p>
+  </body>
+</html>

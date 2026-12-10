@@ -1,0 +1,42 @@
+{
+  "name": "@pikanova/novora-themes",
+  "version": "0.1.0",
+  "description": "Public SDK, official templates, runtime harness, and validation tests for the Novora template marketplace.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "tsc -p tsconfig.test.json && node --test \".test-check/tests/*.test.js\" && node scripts/check-template-harness.cjs",
+    "test:harness": "node scripts/check-template-harness.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "harness": "node scripts/serve-template-harness.cjs"
+  },
+  "keywords": [
+    "novora",
+    "classroom",
+    "template",
+    "theme"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PikaNova/Novora-Themes.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PikaNova/Novora-Themes/issues"
+  },
+  "homepage": "https://github.com/PikaNova/Novora-Themes#readme",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "prettier": "^3.5.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.5.0"
+  }
+}
