@@ -37,21 +37,21 @@ Open `http://127.0.0.1:5173/template-harness.html`. `npm test` also starts the h
 
 ## Repository layout
 
-| Path | Purpose |
-| --- | --- |
-| `src/shared/templateContracts.ts` | Manifest schema, message envelopes, snapshot types, and validation. |
-| `src/templates/templateRuntime.ts` | Host-side MessagePort session, heartbeat, and lifecycle handling. |
-| `src/templates/TemplateFrame.tsx` | Sandboxed iframe host used by the preview adapter. |
-| `src/templates/templateSnapshot.ts` | Shared snapshot construction and duration formatting. |
-| `src/templates/templateHarness.ts` | TypeScript harness source for the standalone runtime demo. |
-| `src/services/templateImport.ts` | Package metadata validation and size/path/type limits. |
-| `src/services/templateInstallations.ts` | Cache Storage installation, index updates, and rollback. |
-| `src/utils/templateInstallations.ts` | Pure installation-index rules. |
-| `public/templates/phase-zero/1.0.0` | Official example template. |
-| `public/template-harness.html` | Standalone browser harness controls and host loop. |
-| `src/pages/TemplatePreviewPage.tsx` | Host-side React preview adapter (kept as a reference implementation). |
-| `tests` | Contract, runtime, snapshot, import, installation, and official-package tests. |
-| `.github/workflows/verify.yml` | CI for typecheck, tests, and formatting. |
+| Path                                    | Purpose                                                                        |
+| --------------------------------------- | ------------------------------------------------------------------------------ |
+| `src/shared/templateContracts.ts`       | Manifest schema, message envelopes, snapshot types, and validation.            |
+| `src/templates/templateRuntime.ts`      | Host-side MessagePort session, heartbeat, and lifecycle handling.              |
+| `src/templates/TemplateFrame.tsx`       | Sandboxed iframe host used by the preview adapter.                             |
+| `src/templates/templateSnapshot.ts`     | Shared snapshot construction and duration formatting.                          |
+| `src/templates/templateHarness.ts`      | TypeScript harness source for the standalone runtime demo.                     |
+| `src/services/templateImport.ts`        | Package metadata validation and size/path/type limits.                         |
+| `src/services/templateInstallations.ts` | Cache Storage installation, index updates, and rollback.                       |
+| `src/utils/templateInstallations.ts`    | Pure installation-index rules.                                                 |
+| `public/templates/phase-zero/1.0.0`     | Official example template.                                                     |
+| `public/template-harness.html`          | Standalone browser harness controls and host loop.                             |
+| `src/pages/TemplatePreviewPage.tsx`     | Host-side React preview adapter (kept as a reference implementation).          |
+| `tests`                                 | Contract, runtime, snapshot, import, installation, and official-package tests. |
+| `.github/workflows/verify.yml`          | CI for typecheck, tests, and formatting.                                       |
 
 ## Template author workflow
 
@@ -92,5 +92,3 @@ The host owns branding, announcements, system controls, permissions, time calcul
 ## Status
 
 The repository contains the recovered Phase Zero implementation and is ready for template author onboarding. The Novora host still decides when a template is activated in a real classroom; passing this repository's checks does not replace host integration or visual acceptance.
-
-
