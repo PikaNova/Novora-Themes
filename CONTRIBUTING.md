@@ -1,10 +1,10 @@
-# Contributing
+# 贡献指南
 
-Keep changes within the template repository boundary. The host application, school data, credentials, authorization rules, and deployment configuration do not belong here.
+所有修改都应保持在本仓库的模板开发边界内。Novora 宿主应用、学校数据、凭据、授权规则和部署配置不属于本仓库。
 
-## Before opening a pull request
+## 提交 Pull Request 前
 
-Run:
+请运行：
 
 ```bash
 npm run typecheck
@@ -12,17 +12,17 @@ npm test
 npm run format:check
 ```
 
-For template visual work, also run `npm run harness` and inspect the result in a Chromium-based browser.
+如果修改涉及模板视觉，请同时运行 `npm run harness`，并在 Chromium 浏览器中检查结果。
 
-## Package rules
+## 模板包规则
 
-- Put every template in `public/templates/<id>/<semver>/`.
-- Keep the package self-contained and use package-relative paths only.
-- Use a fixed semantic version in `manifest.json`; never use `latest`.
-- Add a new version directory for every released change.
-- Update or add focused tests when manifest, protocol, import, installation, or official-template behavior changes.
-- Do not commit generated output, credentials, school data, or host-only application code.
+- 模板放在 `public/templates/<id>/<semver>/`。
+- 模板包必须自包含，只能使用包内相对路径。
+- `manifest.json` 使用固定语义化版本，不能使用 `latest`。
+- 每次发布新版本都要新增目录，不能覆盖旧版本。
+- 修改清单、协议、导入、安装或官方模板行为时，补充相应的定向测试。
+- 不要提交生成物、凭据、学校数据或仅属于宿主应用的代码。
 
-## Pull request contents
+## Pull Request 内容
 
-Include the package or protocol change, the focused tests that cover it, and the commands you ran. If a check was not run, state why and what remains unverified.
+请包含模板或协议改动、覆盖该改动的定向测试，以及实际执行过的命令。如果有检查未执行，请说明原因和仍未验证的部分。

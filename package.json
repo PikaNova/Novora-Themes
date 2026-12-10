@@ -1,7 +1,7 @@
 {
   "name": "@pikanova/novora-themes",
   "version": "0.1.0",
-  "description": "Public SDK, official templates, runtime harness, and validation tests for the Novora template marketplace.",
+  "description": "Novora 教室看板模板市场的公开开发包、官方示例、Runtime Harness 与校验测试。",
   "license": "MIT",
   "private": true,
   "type": "module",

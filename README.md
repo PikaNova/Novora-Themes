@@ -1,24 +1,24 @@
 # Novora Themes
 
-`Novora-Themes` is the public development repository for the Novora classroom display template marketplace. It gives template authors, reviewers, and Novora host developers one shared place to download the versioned contracts, official examples, validation code, runtime harness, and test suite.
+`Novora-Themes` 是 Novora 教室看板模板市场的公开开发仓库，供模板作者、审核者和 Novora 宿主端开发者下载版本化契约、官方示例、校验代码、Runtime Harness 与测试套件。
 
-This repository is not the Novora application. The host application owns exam data, clock synchronization, permissions, branding, announcements, fallback UI, CSP, installation UI, and deployment routing. This repository owns the template-facing surface and the reusable verification tooling.
+本仓库不是 Novora 主应用。考试数据、校时、权限、品牌、公告、失败回退、CSP、安装界面和部署路由仍由宿主应用负责；本仓库负责模板侧能力和可复用的验证工具。
 
-## What you can do here
+## 这个仓库能做什么
 
-- Build a static HTML/CSS/JavaScript template that runs inside the Novora template iframe.
-- Validate a package manifest and its resource list before submitting it.
-- Run the official Phase Zero template in a standalone browser harness.
-- Exercise the MessagePort handshake, heartbeat, snapshot delivery, cache installation, and rollback behavior with focused tests.
-- Copy the official template as a starting point for a new design.
+- 开发可在 Novora 模板 iframe 中运行的静态 HTML/CSS/JavaScript 模板。
+- 在提交前校验模板包清单和资源列表。
+- 通过独立浏览器 Harness 运行官方 Phase Zero 模板。
+- 用定向测试验证 MessagePort 握手、心跳、快照下发、缓存安装和版本回滚。
+- 以官方模板为起点创建新的看板设计。
 
-## Requirements
+## 环境要求
 
-- Node.js 22 or newer (Node 24 is also supported).
-- npm 10 or newer.
-- A modern Chromium-based browser for the visual harness.
+- Node.js 22 或更高版本，Node 24 也可使用。
+- npm 10 或更高版本。
+- 用于查看视觉 Harness 的现代 Chromium 浏览器。
 
-## Quick start
+## 快速开始
 
 ```bash
 npm install
@@ -27,68 +27,70 @@ npm test
 npm run format:check
 ```
 
-Run the standalone harness:
+启动独立 Harness：
 
 ```bash
 npm run harness
 ```
 
-Open `http://127.0.0.1:5173/template-harness.html`. `npm test` also starts the harness on a random local port and checks the harness page, template entry, JavaScript MIME type, and sandbox CSP. The harness loads the checked-in Phase Zero package and exercises the same host/template protocol used by Novora. It is a development aid, not a replacement for the host application's final visual acceptance.
+然后打开 `http://127.0.0.1:5173/template-harness.html`。
 
-## Repository layout
+`npm test` 还会在随机本地端口启动一次 Harness，检查 Harness 页面、模板入口、JavaScript MIME 类型和沙箱 CSP。Harness 会加载仓库内的 Phase Zero 模板，并执行与 Novora 宿主相同的宿主/模板协议。它用于开发验证，不能替代宿主应用中的最终视觉验收。
 
-| Path                                    | Purpose                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------ |
-| `src/shared/templateContracts.ts`       | Manifest schema, message envelopes, snapshot types, and validation.            |
-| `src/templates/templateRuntime.ts`      | Host-side MessagePort session, heartbeat, and lifecycle handling.              |
-| `src/templates/TemplateFrame.tsx`       | Sandboxed iframe host used by the preview adapter.                             |
-| `src/templates/templateSnapshot.ts`     | Shared snapshot construction and duration formatting.                          |
-| `src/templates/templateHarness.ts`      | TypeScript harness source for the standalone runtime demo.                     |
-| `src/services/templateImport.ts`        | Package metadata validation and size/path/type limits.                         |
-| `src/services/templateInstallations.ts` | Cache Storage installation, index updates, and rollback.                       |
-| `src/utils/templateInstallations.ts`    | Pure installation-index rules.                                                 |
-| `public/templates/phase-zero/1.0.0`     | Official example template.                                                     |
-| `public/template-harness.html`          | Standalone browser harness controls and host loop.                             |
-| `src/pages/TemplatePreviewPage.tsx`     | Host-side React preview adapter (kept as a reference implementation).          |
-| `tests`                                 | Contract, runtime, snapshot, import, installation, and official-package tests. |
-| `.github/workflows/verify.yml`          | CI for typecheck, tests, and formatting.                                       |
+## 目录结构
 
-## Template author workflow
+| 路径                                    | 用途                                              |
+| --------------------------------------- | ------------------------------------------------- |
+| `src/shared/templateContracts.ts`       | 模板清单、消息信封、快照类型与校验规则。          |
+| `src/templates/templateRuntime.ts`      | 宿主侧 MessagePort 会话、心跳和生命周期处理。     |
+| `src/templates/TemplateFrame.tsx`       | 预览适配使用的沙箱 iframe 宿主组件。              |
+| `src/templates/templateSnapshot.ts`     | 共用快照构造和时长格式化。                        |
+| `src/templates/templateHarness.ts`      | 独立 Runtime Harness 的 TypeScript 源文件。       |
+| `src/services/templateImport.ts`        | 模板包元数据校验及大小、路径、文件类型限制。      |
+| `src/services/templateInstallations.ts` | Cache Storage 安装、索引更新和版本回滚。          |
+| `src/utils/templateInstallations.ts`    | 纯函数形式的安装索引规则。                        |
+| `public/templates/phase-zero/1.0.0`     | 官方 Phase Zero 示例模板。                        |
+| `public/template-harness.html`          | 独立浏览器 Harness 的控制界面和宿主循环。         |
+| `src/pages/TemplatePreviewPage.tsx`     | 宿主侧 React 预览适配，作为参考实现保留。         |
+| `tests`                                 | 契约、Runtime、快照、导入、安装和官方模板包测试。 |
+| `.github/workflows/verify.yml`          | 类型检查、测试和格式检查的 CI。                   |
 
-1. Copy `public/templates/phase-zero/1.0.0` to a new directory named after the template id and semantic version, for example `public/templates/classroom-light/1.1.0`.
-2. Keep the package self-contained. Every HTML, CSS, JavaScript, JSON, image, and font resource must stay inside that package directory and be referenced with a package-relative path.
-3. Update `manifest.json`. `id` and `version` are immutable identity fields; use a new version directory for every change. Never use `latest` in a manifest or installation reference.
-4. Keep the entry file as an HTML document. Do not use remote URLs for the entry or for declared preview images.
-5. Run `npm test`, `npm run typecheck`, and the browser harness. The official-package test validates every checked-in template against the same rules as a submitted package.
-6. Open a pull request with the package, any focused test changes, and the commands you ran.
+## 模板作者流程
 
-## Host/template protocol
+1. 将 `public/templates/phase-zero/1.0.0` 复制到新的模板 id 和语义化版本目录，例如 `public/templates/classroom-light/1.1.0`。
+2. 模板包必须自包含。HTML、CSS、JavaScript、JSON、图片和字体资源都要放在该模板目录内，并使用包内相对路径。
+3. 更新 `manifest.json`。`id` 和 `version` 是模板身份字段；每次修改都要使用新的版本目录，不要在已发布版本上原地覆盖，也不要使用 `latest`。
+4. 入口文件必须是 HTML 文档。入口和声明的预览图片都不能使用远程 URL。
+5. 运行 `npm test`、`npm run typecheck` 和浏览器 Harness。官方模板包测试会按照与第三方模板相同的规则检查所有已签入模板。
+6. 提交 Pull Request 时，附上模板包、相关定向测试以及你实际执行过的命令。
 
-The template document receives a dedicated `MessagePort` after the host sends `host.connect` to the iframe window. The host sends:
+## 宿主/模板协议
 
-- `host.snapshot`: validated exam and host presentation data.
-- `host.ping`: a heartbeat request.
-- `host.dispose`: session teardown.
-- `host.action_result`: the result of a requested host action.
+宿主向 iframe 窗口发送 `host.connect` 后，模板文档会获得一个专用 `MessagePort`。宿主可以发送：
 
-The template may send only:
+- `host.snapshot`：经过校验的考试数据和宿主展示状态。
+- `host.ping`：心跳请求。
+- `host.dispose`：结束会话。
+- `host.action_result`：模板请求动作的执行结果。
 
-- `template.ready`: completes the handshake.
-- `template.pong`: acknowledges a heartbeat.
-- `template.action`: requests an action listed in the contract. The current runtime responds with `not_allowed`; future host actions require an explicit authorization change.
+模板只能发送：
 
-The host owns branding, announcements, system controls, permissions, time calculation, and all side effects. A template only renders the exam dashboard and may adjust its layout for the supplied host state.
+- `template.ready`：完成握手。
+- `template.pong`：回应心跳。
+- `template.action`：请求契约中列出的动作。当前 Runtime 会统一返回 `not_allowed`；后续开放宿主动作必须显式修改授权逻辑。
 
-## Testing and release rules
+品牌、公告、系统控件、权限、时间计算和所有副作用都由宿主控制。模板只负责渲染考试看板，并可根据宿主状态调整布局。
 
-- `npm run typecheck` checks the public source and test contracts.
-- `npm test` compiles the test graph and runs every test file.
-- `npm run format:check` checks repository formatting.
-- CI runs the same commands on every push and pull request.
-- Template versions are immutable. Never edit a released version directory in place.
-- Official templates are validated against the same package rules as third-party templates.
-- Do not commit credentials, school data, generated test output, or host-only application code.
+## 测试与发布规则
 
-## Status
+- `npm run typecheck`：检查公开源码和测试契约。
+- `npm test`：编译测试依赖，运行全部测试，并执行 Harness 冒烟测试。
+- `npm run format:check`：检查文档、源码和配置格式。
+- CI 会在每次 push 和 Pull Request 时执行同一组命令。
+- 模板版本不可变，已发布版本只能新增目录，不能原地修改。
+- 官方模板与第三方模板使用相同的包校验规则。
+- 不要提交凭据、学校数据、测试生成物或仅属于宿主应用的代码。
 
-The repository contains the recovered Phase Zero implementation and is ready for template author onboarding. The Novora host still decides when a template is activated in a real classroom; passing this repository's checks does not replace host integration or visual acceptance.
+## 当前状态
+
+仓库已经包含恢复后的 Phase Zero 实现，可用于模板作者接入和开发验证。模板是否在真实教室中启用仍由 Novora 宿主决定；本仓库检查通过不代表已经完成宿主集成或最终视觉验收。
