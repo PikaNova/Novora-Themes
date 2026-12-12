@@ -38,16 +38,14 @@
 }
 .template-preview__stage {
   position: relative;
-  min-height: min(72vh, 760px);
-  max-width: 1200px;
+  max-width: 100%;
   margin: auto;
   border: 1px solid #3b505b;
   background: #0b1015;
 }
 .template-preview__stage iframe {
   display: block;
-  width: 100%;
-  min-height: min(72vh, 760px);
+  max-width: none;
 }
 .template-preview__fallback {
   display: grid;

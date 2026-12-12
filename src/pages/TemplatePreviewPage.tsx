@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { TEMPLATE_PROTOCOL_VERSION, type TemplatePhase, type TemplateSnapshot } from '../shared/templateContracts.js';
+import {
+  fitTemplateDisplayResolution,
+  TEMPLATE_BASELINE_RESOLUTION,
+  TEMPLATE_DISPLAY_RESOLUTIONS,
+  type TemplateDisplayResolutionId,
+} from '../shared/templateDisplayResolutions.js';
 import { TemplateFrame } from '../templates/TemplateFrame';
 import './template-preview.css';
 
@@ -18,14 +24,27 @@ export default function TemplatePreviewPage() {
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<TemplateSnapshot['host']['runtime']>('starting');
   const [now, setNow] = useState(Date.now);
+  const [resolutionId, setResolutionId] = useState<TemplateDisplayResolutionId>(TEMPLATE_BASELINE_RESOLUTION.id);
+  const [viewport, setViewport] = useState({ width: window.innerWidth - 48, height: window.innerHeight - 230 });
+  const toolbar = useRef<HTMLElement>(null);
   const { isFullscreen, toggle } = useFullscreen();
+  const resolution = TEMPLATE_DISPLAY_RESOLUTIONS.find((item) => item.id === resolutionId)!;
+  const stageSize = fitTemplateDisplayResolution(resolution, Math.max(1, viewport.width), Math.max(1, viewport.height));
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    const resize = () =>
+      setViewport({
+        width: window.innerWidth - 48,
+        height: window.innerHeight - (toolbar.current?.getBoundingClientRect().bottom ?? 182) - 48,
+      });
     const update = () => setOnline(navigator.onLine);
+    window.addEventListener('resize', resize);
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
+    resize();
     return () => {
       window.clearInterval(timer);
+      window.removeEventListener('resize', resize);
       window.removeEventListener('online', update);
       window.removeEventListener('offline', update);
     };
@@ -67,7 +86,7 @@ export default function TemplatePreviewPage() {
   };
   return (
     <main className="template-preview">
-      <header className="template-preview__bar">
+      <header ref={toolbar} className="template-preview__bar">
         <div className="template-preview__identity">
           <h1>模板预览</h1>
           <span>模拟考试数据</span>
@@ -89,13 +108,40 @@ export default function TemplatePreviewPage() {
           <button type="button" onClick={() => void toggle()}>
             {isFullscreen ? '退出全屏' : '全屏'}
           </button>
+          <label className="template-preview__resolution">
+            <span>大屏分辨率</span>
+            <select
+              value={resolutionId}
+              onChange={(event) => setResolutionId(event.target.value as TemplateDisplayResolutionId)}
+            >
+              {TEMPLATE_DISPLAY_RESOLUTIONS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label} ({item.width} × {item.height})
+                  {item.support === 'baseline' ? ' · 发布基线' : ' · 可选增强'}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </header>
-      <div className="template-preview__stage">
+      <div
+        className="template-preview__stage"
+        style={{
+          width: stageSize.width,
+          height: stageSize.height,
+          aspectRatio: `${resolution.width} / ${resolution.height}`,
+        }}
+      >
         <TemplateFrame
           key={attempt}
           snapshot={snapshot}
           title="教室时序模板"
+          frameStyle={{
+            width: resolution.width,
+            height: resolution.height,
+            transform: `scale(${stageSize.scale})`,
+            transformOrigin: 'top left',
+          }}
           onStatusChange={setStatus}
           fallback={
             <section className="template-preview__fallback">
@@ -117,7 +163,9 @@ export default function TemplatePreviewPage() {
           }
         />
       </div>
-      <footer>Novora 模板 Runtime</footer>
+      <footer>
+        Novora 模板 Runtime · {resolution.width} × {resolution.height}
+      </footer>
     </main>
   );
 }

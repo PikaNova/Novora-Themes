@@ -45,9 +45,25 @@
       }
       iframe {
         display: block;
-        width: 100%;
-        height: calc(100dvh - 60px);
         border: 0;
+        transform-origin: top left;
+      }
+      #stage {
+        margin: 16px auto;
+        overflow: hidden;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      select {
+        min-height: 34px;
+        background: #17242e;
+        color: inherit;
+        border: 1px solid #526979;
+        border-radius: 6px;
+        padding: 6px;
       }
     </style>
   </head>
@@ -60,16 +76,50 @@
       <button data-phase="ended">已结束</button>
       <button id="offline">模拟离线</button>
       <button id="unsynced">模拟未校时</button>
+      <label>显示分辨率<select id="resolution" aria-label="显示分辨率"></select></label>
       <span id="status">starting</span>
     </header>
-    <iframe
-      id="template"
-      src="/templates/phase-zero/1.0.0/index.html"
-      sandbox="allow-scripts"
-      title="模板 Runtime"
-    ></iframe>
+    <main id="stage">
+      <iframe
+        id="template"
+        src="/templates/phase-zero/1.0.0/index.html"
+        sandbox="allow-scripts"
+        title="模板 Runtime"
+      ></iframe>
+    </main>
     <script>
+      // 与 src/shared/templateDisplayResolutions.ts 保持一致，静态 Harness 无需构建即可运行。
+      const resolutions = [
+        { id: 'full-hd-1080p', label: 'Full HD 1080p · 发布基线', width: 1920, height: 1080 },
+        { id: 'hd-720p', label: 'HD 720p · 可选增强', width: 1280, height: 720 },
+        { id: 'qhd-1440p', label: 'QHD 1440p · 可选增强', width: 2560, height: 1440 },
+        { id: 'uhd-4k', label: '4K UHD · 可选增强', width: 3840, height: 2160 },
+        { id: 'dci-4k', label: 'DCI 4K · 可选增强', width: 4096, height: 2160 },
+      ];
       const frame = document.querySelector('#template');
+      const resolutionSelect = document.querySelector('#resolution');
+      const stage = document.querySelector('#stage');
+      resolutions.forEach((resolution) => {
+        const option = document.createElement('option');
+        option.value = resolution.id;
+        option.textContent = `${resolution.label} (${resolution.width} × ${resolution.height})`;
+        resolutionSelect.append(option);
+      });
+      const resizePreview = () => {
+        const resolution = resolutions.find((item) => item.id === resolutionSelect.value);
+        const scale = Math.min(
+          Math.max(1, window.innerWidth - 32) / resolution.width,
+          Math.max(1, window.innerHeight - document.querySelector('header').offsetHeight - 32) / resolution.height,
+        );
+        frame.style.width = `${resolution.width}px`;
+        frame.style.height = `${resolution.height}px`;
+        frame.style.transform = `scale(${scale})`;
+        stage.style.width = `${resolution.width * scale}px`;
+        stage.style.height = `${resolution.height * scale}px`;
+      };
+      resolutionSelect.addEventListener('change', resizePreview);
+      window.addEventListener('resize', resizePreview);
+      resizePreview();
       const status = document.querySelector('#status');
       let phase = 'live';
       let online = true;

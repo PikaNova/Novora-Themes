@@ -11,6 +11,7 @@
 - 通过独立浏览器 Harness 运行官方 Phase Zero 模板。
 - 用定向测试验证 MessagePort 握手、心跳、快照下发、缓存安装和版本回滚。
 - 以官方模板为起点创建新的看板设计。
+- 在预览中选择常见显示分辨率；1920 × 1080 是发布基线，4K 是可选增强能力。
 
 ## 环境要求
 
@@ -39,21 +40,22 @@ npm run harness
 
 ## 目录结构
 
-| 路径                                    | 用途                                              |
-| --------------------------------------- | ------------------------------------------------- |
-| `src/shared/templateContracts.ts`       | 模板清单、消息信封、快照类型与校验规则。          |
-| `src/templates/templateRuntime.ts`      | 宿主侧 MessagePort 会话、心跳和生命周期处理。     |
-| `src/templates/TemplateFrame.tsx`       | 预览适配使用的沙箱 iframe 宿主组件。              |
-| `src/templates/templateSnapshot.ts`     | 共用快照构造和时长格式化。                        |
-| `src/templates/templateHarness.ts`      | 独立 Runtime Harness 的 TypeScript 源文件。       |
-| `src/services/templateImport.ts`        | 模板包元数据校验及大小、路径、文件类型限制。      |
-| `src/services/templateInstallations.ts` | Cache Storage 安装、索引更新和版本回滚。          |
-| `src/utils/templateInstallations.ts`    | 纯函数形式的安装索引规则。                        |
-| `public/templates/phase-zero/1.0.0`     | 官方 Phase Zero 示例模板。                        |
-| `public/template-harness.html`          | 独立浏览器 Harness 的控制界面和宿主循环。         |
-| `src/pages/TemplatePreviewPage.tsx`     | 宿主侧 React 预览适配，作为参考实现保留。         |
-| `tests`                                 | 契约、Runtime、快照、导入、安装和官方模板包测试。 |
-| `.github/workflows/verify.yml`          | 类型检查、测试和格式检查的 CI。                   |
+| 路径                                       | 用途                                              |
+| ------------------------------------------ | ------------------------------------------------- |
+| `src/shared/templateContracts.ts`          | 模板清单、消息信封、快照类型与校验规则。          |
+| `src/shared/templateDisplayResolutions.ts` | 模板显示分辨率基线、可选能力与预览缩放。          |
+| `src/templates/templateRuntime.ts`         | 宿主侧 MessagePort 会话、心跳和生命周期处理。     |
+| `src/templates/TemplateFrame.tsx`          | 预览适配使用的沙箱 iframe 宿主组件。              |
+| `src/templates/templateSnapshot.ts`        | 共用快照构造和时长格式化。                        |
+| `src/templates/templateHarness.ts`         | 独立 Runtime Harness 的 TypeScript 源文件。       |
+| `src/services/templateImport.ts`           | 模板包元数据校验及大小、路径、文件类型限制。      |
+| `src/services/templateInstallations.ts`    | Cache Storage 安装、索引更新和版本回滚。          |
+| `src/utils/templateInstallations.ts`       | 纯函数形式的安装索引规则。                        |
+| `public/templates/phase-zero/1.0.0`        | 官方 Phase Zero 示例模板。                        |
+| `public/template-harness.html`             | 独立浏览器 Harness 的控制界面和宿主循环。         |
+| `src/pages/TemplatePreviewPage.tsx`        | 宿主侧 React 预览适配，作为参考实现保留。         |
+| `tests`                                    | 契约、Runtime、快照、导入、安装和官方模板包测试。 |
+| `.github/workflows/verify.yml`             | 类型检查、测试和格式检查的 CI。                   |
 
 ## 模板作者流程
 
@@ -89,6 +91,7 @@ npm run harness
 - CI 会在每次 push 和 Pull Request 时执行同一组命令。
 - 模板版本不可变，已发布版本只能新增目录，不能原地修改。
 - 官方模板与第三方模板使用相同的包校验规则。
+- 每个模板必须在 1920 × 1080 下正常呈现；1280 × 720、2560 × 1440、3840 × 2160 和 4096 × 2160 属于可选增强，不作为发布门槛。
 - 不要提交凭据、学校数据、测试生成物或仅属于宿主应用的代码。
 
 ## 当前状态

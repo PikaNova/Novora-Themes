@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { TemplateRuntimeStatus, TemplateSnapshot } from '../shared/templateContracts.js';
 import { createTemplateRuntime } from './templateRuntime.js';
 
@@ -9,9 +9,10 @@ interface TemplateFrameProps {
   title: string;
   fallback: ReactNode;
   onStatusChange: (status: TemplateRuntimeStatus) => void;
+  frameStyle?: CSSProperties;
 }
 
-export function TemplateFrame({ snapshot, title, fallback, onStatusChange }: TemplateFrameProps) {
+export function TemplateFrame({ snapshot, title, fallback, onStatusChange, frameStyle }: TemplateFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const current = useRef({ snapshot, onStatusChange });
   const runtime = useRef<ReturnType<typeof createTemplateRuntime>>();
@@ -45,7 +46,7 @@ export function TemplateFrame({ snapshot, title, fallback, onStatusChange }: Tem
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
           hidden={status !== 'ready'}
-          style={{ border: 0 }}
+          style={{ border: 0, ...frameStyle }}
           onLoad={() => runtime.current?.connect(frame.current?.contentWindow ?? null)}
         />
       )}
