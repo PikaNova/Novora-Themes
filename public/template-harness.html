@@ -10,8 +10,12 @@
         font-family: system-ui, sans-serif;
       }
       body {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        height: 100vh;
         margin: 0;
-        background: #101921;
+        overflow: hidden;
+        background: #101b2c;
         color: #eef5f7;
       }
       header {
@@ -49,8 +53,24 @@
         transform-origin: top left;
       }
       #stage {
-        margin: 16px auto;
+        position: relative;
+        width: 100%;
+        min-height: 0;
+        margin: 0;
         overflow: hidden;
+        background: #101b2c;
+      }
+      #stage[data-mode='fill'] iframe {
+        position: absolute;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        transform: none !important;
+      }
+      #stage[data-mode='ratio'] {
+        margin: 16px auto;
+        width: auto;
+        min-height: 0;
       }
       label {
         display: flex;
@@ -76,7 +96,8 @@
       <button data-phase="ended">已结束</button>
       <button id="offline">模拟离线</button>
       <button id="unsynced">模拟未校时</button>
-      <label>显示分辨率<select id="resolution" aria-label="显示分辨率"></select></label>
+      <button id="preview-mode" aria-pressed="true">铺满视口</button>
+      <label>目标分辨率<select id="resolution" aria-label="显示分辨率"></select></label>
       <span id="status">starting</span>
     </header>
     <main id="stage">
@@ -98,7 +119,9 @@
       ];
       const frame = document.querySelector('#template');
       const resolutionSelect = document.querySelector('#resolution');
+      const previewMode = document.querySelector('#preview-mode');
       const stage = document.querySelector('#stage');
+      let previewModeValue = 'fill';
       resolutions.forEach((resolution) => {
         const option = document.createElement('option');
         option.value = resolution.id;
@@ -107,16 +130,30 @@
       });
       const resizePreview = () => {
         const resolution = resolutions.find((item) => item.id === resolutionSelect.value);
-        const scale = Math.min(
-          Math.max(1, window.innerWidth - 32) / resolution.width,
-          Math.max(1, window.innerHeight - document.querySelector('header').offsetHeight - 32) / resolution.height,
-        );
+        stage.dataset.mode = previewModeValue;
+        if (previewModeValue === 'fill') {
+          frame.style.width = '100%';
+          frame.style.height = '100%';
+          frame.style.transform = 'none';
+          stage.style.width = '100%';
+          stage.style.height = '100%';
+          return;
+        }
+        const availableWidth = Math.max(1, window.innerWidth - 32);
+        const availableHeight = Math.max(1, window.innerHeight - document.querySelector('header').offsetHeight - 32);
+        const scale = Math.min(availableWidth / resolution.width, availableHeight / resolution.height);
         frame.style.width = `${resolution.width}px`;
         frame.style.height = `${resolution.height}px`;
         frame.style.transform = `scale(${scale})`;
         stage.style.width = `${resolution.width * scale}px`;
         stage.style.height = `${resolution.height * scale}px`;
       };
+      previewMode.addEventListener('click', () => {
+        previewModeValue = previewModeValue === 'fill' ? 'ratio' : 'fill';
+        previewMode.textContent = previewModeValue === 'fill' ? '比例预览' : '铺满视口';
+        previewMode.setAttribute('aria-pressed', String(previewModeValue === 'fill'));
+        resizePreview();
+      });
       resolutionSelect.addEventListener('change', resizePreview);
       window.addEventListener('resize', resizePreview);
       resizePreview();
