@@ -82,7 +82,7 @@ export default function TemplatePreviewPage() {
       systemControls: { announcements: true, templateSwitcher: true, recovery: true },
       safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     },
-    template: { installationId: 'phase-zero', templateId: 'novora.phase-zero', version: '1.0.0' },
+    template: { installationId: 'phase-zero', templateId: 'novora.phase-zero', version: '1.0.1' },
   };
   return (
     <main className="template-preview">

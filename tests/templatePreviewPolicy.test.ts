@@ -12,7 +12,7 @@ test('allows only the local fixture frame from the preview page', () => {
 });
 
 test('keeps the template document sandboxed and network-free', () => {
-  assert.equal(TEMPLATE_FIXTURE_PATH, '/templates/phase-zero/1.0.0/index.html');
+  assert.equal(TEMPLATE_FIXTURE_PATH, '/templates/phase-zero/1.0.1/index.html');
   assert.match(TEMPLATE_DOCUMENT_CSP, /sandbox allow-scripts/);
   assert.match(TEMPLATE_DOCUMENT_CSP, /default-src 'none'/);
   assert.match(TEMPLATE_DOCUMENT_CSP, /frame-ancestors 'self'/);

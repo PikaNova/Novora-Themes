@@ -103,7 +103,7 @@
     <main id="stage">
       <iframe
         id="template"
-        src="/templates/phase-zero/1.0.0/index.html"
+        src="/templates/phase-zero/1.0.1/index.html"
         sandbox="allow-scripts"
         title="模板 Runtime"
       ></iframe>
@@ -197,7 +197,7 @@
           systemControls: { announcements: true, templateSwitcher: true, recovery: true },
           safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
         },
-        template: { installationId: 'phase-zero', templateId: 'novora.phase-zero', version: '1.0.0' },
+        template: { installationId: 'phase-zero', templateId: 'novora.phase-zero', version: '1.0.1' },
       });
       const send = (message) => port?.postMessage({ ...message, protocolVersion: 1, sessionId });
       const publish = () => send({ type: 'host.snapshot', snapshot: snapshot() });

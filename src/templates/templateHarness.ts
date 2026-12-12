@@ -4,8 +4,8 @@ import { createTemplateRuntime } from './templateRuntime.js';
 import { createTemplateSnapshot, formatTemplateDuration } from './templateSnapshot.js';
 
 const TEMPLATE_ID = 'novora.phase-zero';
-const TEMPLATE_VERSION = '1.0.0';
-const BUNDLED_ENTRY = '/templates/phase-zero/1.0.0/index.html';
+const TEMPLATE_VERSION = '1.0.1';
+const BUNDLED_ENTRY = '/templates/phase-zero/1.0.1/index.html';
 const phases: Array<{ id: TemplatePhase; label: string }> = [
   { id: 'empty', label: '空场' },
   { id: 'before', label: '候考' },

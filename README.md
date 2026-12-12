@@ -51,7 +51,7 @@ npm run harness
 | `src/services/templateImport.ts`           | 模板包元数据校验及大小、路径、文件类型限制。      |
 | `src/services/templateInstallations.ts`    | Cache Storage 安装、索引更新和版本回滚。          |
 | `src/utils/templateInstallations.ts`       | 纯函数形式的安装索引规则。                        |
-| `public/templates/phase-zero/1.0.0`        | 官方 Phase Zero 示例模板。                        |
+| `public/templates/phase-zero/1.0.1`        | 官方 Phase Zero 示例模板。                        |
 | `public/template-harness.html`             | 独立浏览器 Harness 的控制界面和宿主循环。         |
 | `src/pages/TemplatePreviewPage.tsx`        | 宿主侧 React 预览适配，作为参考实现保留。         |
 | `tests`                                    | 契约、Runtime、快照、导入、安装和官方模板包测试。 |
@@ -59,7 +59,7 @@ npm run harness
 
 ## 模板作者流程
 
-1. 将 `public/templates/phase-zero/1.0.0` 复制到新的模板 id 和语义化版本目录，例如 `public/templates/classroom-light/1.1.0`。
+1. 将 `public/templates/phase-zero/1.0.1` 复制到新的模板 id 和语义化版本目录，例如 `public/templates/classroom-light/1.1.0`。
 2. 模板包必须自包含。HTML、CSS、JavaScript、JSON、图片和字体资源都要放在该模板目录内，并使用包内相对路径。
 3. 更新 `manifest.json`。`id` 和 `version` 是模板身份字段；每次修改都要使用新的版本目录，不要在已发布版本上原地覆盖，也不要使用 `latest`。
 4. 入口文件必须是 HTML 文档。入口和声明的预览图片都不能使用远程 URL。
