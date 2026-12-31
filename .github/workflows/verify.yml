@@ -26,6 +26,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Marketplace catalog
+        run: npm run marketplace:validate
+
       - name: Test
         run: npm test
 

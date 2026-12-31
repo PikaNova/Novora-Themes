@@ -8,6 +8,7 @@
 
 ```bash
 npm run typecheck
+npm run marketplace:validate
 npm test
 npm run format:check
 ```
@@ -35,3 +36,7 @@ npm run validate:template -- public/templates/classroom-light/1.0.0
 ## Pull Request 内容
 
 请包含模板或协议改动、覆盖该改动的定向测试，以及实际执行过的命令。如果有检查未执行，请说明原因和仍未验证的部分。
+
+## 中央目录提交
+
+新增或更新模板目录记录时，运行 `npm run marketplace:validate`。发布版本必须使用固定版本目录；签名发布记录由作者端私钥生成，私钥不得提交到仓库。详细流程见 `docs/MARKETPLACE-PUBLISHING.md`。

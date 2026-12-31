@@ -17,7 +17,9 @@
     "validate:template": "npm run tools:build && node .tools/scripts/validate-template.js",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "harness": "node scripts/serve-template-harness.cjs"
+    "harness": "node scripts/serve-template-harness.cjs",
+    "marketplace:validate": "npm run tools:build && node .tools/scripts/validate-marketplace-catalog.js",
+    "marketplace:sign": "npm run tools:build && node .tools/scripts/sign-template-release.js"
   },
   "keywords": [
     "novora",

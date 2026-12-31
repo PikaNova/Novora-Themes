@@ -10,6 +10,8 @@
     "src/services/templateImport.ts",
     "src/services/templateLocalPackage.ts",
     "scripts/create-template.ts",
-    "scripts/validate-template.ts"
+    "scripts/validate-template.ts",
+    "scripts/validate-marketplace-catalog.ts",
+    "scripts/sign-template-release.ts"
   ]
 }

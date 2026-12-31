@@ -1,0 +1,65 @@
+{
+  "marketplaceVersion": 1,
+  "templates": [
+    {
+      "id": "novora.phase-zero",
+      "name": "教室时序",
+      "publisher": {
+        "id": "pikanova",
+        "name": "PikaNova",
+        "repository": "https://github.com/PikaNova/Novora-Themes"
+      },
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "1.0.1",
+          "status": "approved",
+          "templateApiVersion": 1,
+          "manifestPath": "public/templates/phase-zero/1.0.1/manifest.json",
+          "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
+          "sourceRef": "8afef97"
+        }
+      ]
+    },
+    {
+      "id": "novora.classroom-light",
+      "name": "教室明亮",
+      "publisher": {
+        "id": "pikanova",
+        "name": "PikaNova",
+        "repository": "https://github.com/PikaNova/Novora-Themes"
+      },
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "status": "approved",
+          "templateApiVersion": 1,
+          "manifestPath": "public/templates/classroom-light/1.0.0/manifest.json",
+          "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
+          "sourceRef": "8afef97"
+        }
+      ]
+    },
+    {
+      "id": "novora.information-dense",
+      "name": "信息密度",
+      "publisher": {
+        "id": "pikanova",
+        "name": "PikaNova",
+        "repository": "https://github.com/PikaNova/Novora-Themes"
+      },
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "status": "approved",
+          "templateApiVersion": 1,
+          "manifestPath": "public/templates/information-dense/1.0.0/manifest.json",
+          "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
+          "sourceRef": "8afef97"
+        }
+      ]
+    }
+  ]
+}
