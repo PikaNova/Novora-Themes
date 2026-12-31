@@ -8,7 +8,7 @@
 
 - 开发可在 Novora 模板 iframe 中运行的静态 HTML/CSS/JavaScript 模板。
 - 在提交前校验模板包清单和资源列表。
-- 通过独立浏览器 Harness 运行官方 Phase Zero 模板。
+- 通过独立浏览器 Harness 扫描、选择并运行本地模板目录。
 - 用定向测试验证 MessagePort 握手、心跳、快照下发、缓存安装和版本回滚。
 - 以官方模板为起点创建新的看板设计。
 - 在预览中选择常见显示分辨率；1920 × 1080 是发布基线，4K 是可选增强能力。
@@ -36,6 +36,12 @@ npm run harness
 
 然后打开 `http://127.0.0.1:5173/template-harness.html`。
 
+Harness 会扫描 `public/templates/<id>/<version>/manifest.json`，在“本地模板”选择器中列出所有清单和入口合法的模板。也可以直接使用查询参数打开指定版本：
+
+```text
+http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
+```
+
 `npm test` 还会在随机本地端口启动一次 Harness，检查 Harness 页面、模板入口、JavaScript MIME 类型和沙箱 CSP。Harness 会加载仓库内的 Phase Zero 模板，并执行与 Novora 宿主相同的宿主/模板协议。它用于开发验证，不能替代宿主应用中的最终视觉验收。
 
 ## 目录结构
@@ -59,12 +65,24 @@ npm run harness
 
 ## 模板作者流程
 
-1. 将 `public/templates/phase-zero/1.0.1` 复制到新的模板 id 和语义化版本目录，例如 `public/templates/classroom-light/1.1.0`。
+1. 创建模板骨架：`npm run create-template -- classroom-light 1.0.0`。命令会从官方 Phase Zero 示例复制出 `public/templates/classroom-light/1.0.0`，并更新清单身份字段。
 2. 模板包必须自包含。HTML、CSS、JavaScript、JSON、图片和字体资源都要放在该模板目录内，并使用包内相对路径。
 3. 更新 `manifest.json`。`id` 和 `version` 是模板身份字段；每次修改都要使用新的版本目录，不要在已发布版本上原地覆盖，也不要使用 `latest`。
-4. 入口文件必须是 HTML 文档。入口和声明的预览图片都不能使用远程 URL。
-5. 运行 `npm test`、`npm run typecheck` 和浏览器 Harness。官方模板包测试会按照与第三方模板相同的规则检查所有已签入模板。
-6. 提交 Pull Request 时，附上模板包、相关定向测试以及你实际执行过的命令。
+4. 先运行目录校验：`npm run validate:template -- public/templates/classroom-light/1.0.0`。入口文件必须是 HTML 文档，入口和声明的预览图片都不能使用远程 URL。
+5. 启动 `npm run harness`，在“本地模板”选择器中打开自己的模板；也可以使用上面的查询参数直达指定版本。检查 1920 × 1080 铺满视口、比例预览、各考试阶段、离线/未校时状态和模板重新加载。
+6. 提交前运行 `npm run typecheck`、`npm test` 和 `npm run format:check`。官方模板包测试会按照与第三方模板相同的规则检查所有已签入模板。
+7. 提交 Pull Request 时，附上模板包、相关定向测试、模板校验结果和实际执行过的命令。
+
+## 模板作者完成清单
+
+- [ ] `manifest.json` 通过 `npm run validate:template -- <path>`。
+- [ ] `id`、版本和目录一致；版本未覆盖已有发布目录。
+- [ ] 入口、样式、脚本和资源全部位于模板包内，没有远程 URL、远程字体或 iframe。
+- [ ] 模板能发送 `template.ready`、回应 `host.ping` 并处理 `host.snapshot`。
+- [ ] 1920 × 1080 下无横向或纵向溢出；需要时再检查 720p、1440p 和 4K 预设。
+- [ ] 已检查空场、候考、考试中、已结束、离线和未校时状态。
+- [ ] 已在 Harness 中确认模板加载失败时能看到宿主错误状态并可重新加载。
+- [ ] 已执行 `npm run typecheck`、`npm test` 和 `npm run format:check`。
 
 ## 宿主/模板协议
 
@@ -97,3 +115,13 @@ npm run harness
 ## 当前状态
 
 仓库已经包含恢复后的 Phase Zero 实现，可用于模板作者接入和开发验证。模板是否在真实教室中启用仍由 Novora 宿主决定；本仓库检查通过不代表已经完成宿主集成或最终视觉验收。
+
+## 发布协作模式
+
+模板作者维护自己的模板仓库；`PikaNova/Novora-Themes` 提供版本化契约、Runtime、官方示例、作者工具和测试流程。作者完成本地开发后，向本仓库提交模板概述文件 Pull Request，包含作者仓库、固定版本或提交引用、预览信息、兼容性和许可证。Novora 作者审核并合并后，中央目录才可被看板获取。
+
+看板不会直接跟随作者仓库的任意分支或 `latest`，也不会把未审核的开发预览提供给学校设备。正式接入仍需经过包校验、完整性/签名验证、兼容性检查、本地安装和故障回退。学校只负责选择、安装、配置和下发已批准版本，不承担市场审核。
+
+整体路线、阶段状态和已完成记录见主应用方案文档 `Novora-development/documents/novora-classroom-template-marketplace-plan.md`；本仓库的本地开发记录见工作区 `版本更新记录/2.8.5/novora-themes/`。
+
+开发者流程的阶段进度和独立测试报告见 docs/author-workflow-progress.md 与 docs/author-workflow-test-report.md。

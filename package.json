@@ -12,6 +12,9 @@
     "test": "tsc -p tsconfig.test.json && node --test \".test-check/tests/*.test.js\" && node scripts/check-template-harness.cjs",
     "test:harness": "node scripts/check-template-harness.cjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "tools:build": "tsc -p tsconfig.tools.json",
+    "create-template": "npm run tools:build && node .tools/scripts/create-template.js",
+    "validate:template": "npm run tools:build && node .tools/scripts/validate-template.js",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "harness": "node scripts/serve-template-harness.cjs"

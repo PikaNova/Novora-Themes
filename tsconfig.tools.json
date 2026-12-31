@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.test.json",
+  "compilerOptions": {
+    "outDir": ".tools",
+    "rootDir": ".",
+    "noEmit": false
+  },
+  "include": [
+    "src/shared/**/*.ts",
+    "src/services/templateImport.ts",
+    "src/services/templateLocalPackage.ts",
+    "scripts/create-template.ts",
+    "scripts/validate-template.ts"
+  ]
+}

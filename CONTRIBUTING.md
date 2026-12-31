@@ -14,6 +14,15 @@ npm run format:check
 
 如果修改涉及模板视觉，请同时运行 `npm run harness`，并在 Chromium 浏览器中检查结果。
 
+新模板建议从脚手架开始：
+
+```bash
+npm run create-template -- classroom-light 1.0.0
+npm run validate:template -- public/templates/classroom-light/1.0.0
+```
+
+启动 Harness 后，在“本地模板”选择器中选择新模板；它会从 `public/templates` 自动发现合法的模板清单。
+
 ## 模板包规则
 
 - 模板放在 `public/templates/<id>/<semver>/`。

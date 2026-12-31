@@ -47,6 +47,10 @@
         color: #a9c0cc;
         font-size: 12px;
       }
+      #retry {
+        border-color: #d59b62;
+        color: #ffd6a5;
+      }
       iframe {
         display: block;
         border: 0;
@@ -72,10 +76,34 @@
         width: auto;
         min-height: 0;
       }
+      #stage-message {
+        position: absolute;
+        inset: 24px;
+        display: grid;
+        place-content: center;
+        gap: 8px;
+        padding: 24px;
+        border: 1px solid #526979;
+        border-radius: 8px;
+        background: rgb(16 27 44 / 94%);
+        text-align: center;
+      }
+      #stage-message[hidden] {
+        display: none;
+      }
+      #stage-message strong {
+        font-size: 18px;
+      }
+      #stage-message span {
+        color: #a9c0cc;
+      }
       label {
         display: flex;
         align-items: center;
         gap: 6px;
+      }
+      #template-choice {
+        max-width: min(42vw, 420px);
       }
       select {
         min-height: 34px;
@@ -97,16 +125,17 @@
       <button id="offline">模拟离线</button>
       <button id="unsynced">模拟未校时</button>
       <button id="preview-mode" aria-pressed="true">铺满视口</button>
+      <label>本地模板<select id="template-choice" aria-label="选择本地模板"></select></label>
       <label>目标分辨率<select id="resolution" aria-label="显示分辨率"></select></label>
-      <span id="status">starting</span>
+      <button id="retry" type="button" hidden>重新加载模板</button>
+      <span id="status" role="status">starting</span>
     </header>
     <main id="stage">
-      <iframe
-        id="template"
-        src="/templates/phase-zero/1.0.1/index.html"
-        sandbox="allow-scripts"
-        title="模板 Runtime"
-      ></iframe>
+      <iframe id="template" src="about:blank" sandbox="allow-scripts" title="模板 Runtime"></iframe>
+      <div id="stage-message" role="alert" hidden>
+        <strong id="stage-message-title">模板加载失败</strong>
+        <span id="stage-message-detail"></span>
+      </div>
     </main>
     <script>
       // 与 src/shared/templateDisplayResolutions.ts 保持一致，静态 Harness 无需构建即可运行。
@@ -118,9 +147,13 @@
         { id: 'dci-4k', label: 'DCI 4K · 可选增强', width: 4096, height: 2160 },
       ];
       const frame = document.querySelector('#template');
+      const templateChoice = document.querySelector('#template-choice');
       const resolutionSelect = document.querySelector('#resolution');
       const previewMode = document.querySelector('#preview-mode');
       const stage = document.querySelector('#stage');
+      const retry = document.querySelector('#retry');
+      const stageMessage = document.querySelector('#stage-message');
+      const stageMessageDetail = document.querySelector('#stage-message-detail');
       let previewModeValue = 'fill';
       resolutions.forEach((resolution) => {
         const option = document.createElement('option');
@@ -164,6 +197,13 @@
       let port;
       let sessionId;
       let sequence = 0;
+      let loadSequence = 0;
+      let readyTimer;
+      let selectedTemplate = {
+        id: 'novora.phase-zero',
+        version: '1.0.1',
+        entry: '/templates/phase-zero/1.0.1/index.html',
+      };
       const nowText = () => new Date().toLocaleTimeString('zh-CN', { hour12: false });
       const snapshot = () => ({
         protocolVersion: 1,
@@ -197,22 +237,106 @@
           systemControls: { announcements: true, templateSwitcher: true, recovery: true },
           safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
         },
-        template: { installationId: 'phase-zero', templateId: 'novora.phase-zero', version: '1.0.1' },
+        template: {
+          installationId: selectedTemplate.id + '@' + selectedTemplate.version,
+          templateId: selectedTemplate.id,
+          version: selectedTemplate.version,
+        },
       });
       const send = (message) => port?.postMessage({ ...message, protocolVersion: 1, sessionId });
       const publish = () => send({ type: 'host.snapshot', snapshot: snapshot() });
+      const clearReadyTimer = () => {
+        clearTimeout(readyTimer);
+        readyTimer = undefined;
+      };
+      const showLoading = (template) => {
+        retry.hidden = true;
+        stageMessage.hidden = true;
+        status.textContent = '正在加载 ' + template.id + '@' + template.version;
+      };
+      const showFailure = (message, sequenceAtStart) => {
+        if (sequenceAtStart !== loadSequence) return;
+        clearReadyTimer();
+        port?.close();
+        port = undefined;
+        status.textContent = '模板加载失败';
+        stageMessageDetail.textContent = message;
+        stageMessage.hidden = false;
+        retry.hidden = false;
+      };
+      const loadTemplate = (template) => {
+        const currentSequence = ++loadSequence;
+        selectedTemplate = template;
+        clearReadyTimer();
+        port?.close();
+        port = undefined;
+        showLoading(template);
+        frame.src = template.entry + '?harness=' + Date.now();
+        readyTimer = setTimeout(() => {
+          showFailure('模板没有在 6 秒内完成 Runtime 握手，请检查入口脚本和协议。', currentSequence);
+        }, 6000);
+      };
+      fetch('/template-index.json', { cache: 'no-store' })
+        .then((response) => {
+          if (!response.ok) throw new Error('template_index_unavailable');
+          return response.json();
+        })
+        .then((templates) => {
+          const query = new URLSearchParams(location.search);
+          const requested = templates.find(
+            (template) => template.id === query.get('template') && template.version === query.get('version'),
+          );
+          const initial = requested || templates.find((template) => template.entry === selectedTemplate.entry);
+          templateChoice.replaceChildren();
+          templates.forEach((template) => {
+            const option = document.createElement('option');
+            option.value = template.entry;
+            option.textContent = template.name + ' · ' + template.version;
+            option.dataset.id = template.id;
+            option.dataset.version = template.version;
+            templateChoice.append(option);
+          });
+          if (initial) {
+            templateChoice.value = initial.entry;
+            loadTemplate(initial);
+          } else {
+            showFailure('没有找到可运行的模板版本，请检查 public/templates 下的目录和清单。', loadSequence);
+          }
+        })
+        .catch(() => {
+          showFailure('无法读取本地模板目录，请确认 Harness 服务仍在运行。', loadSequence);
+        });
+      templateChoice.addEventListener('change', () => {
+        const option = templateChoice.selectedOptions[0];
+        if (!option) return;
+        loadTemplate({ id: option.dataset.id, version: option.dataset.version, entry: option.value });
+      });
+      retry.addEventListener('click', () => loadTemplate(selectedTemplate));
       frame.addEventListener('load', () => {
+        if (!frame.src.includes('/templates/')) return;
+        const currentSequence = loadSequence;
+        clearReadyTimer();
+        port?.close();
         sessionId = crypto.randomUUID();
         const channel = new MessageChannel();
         port = channel.port1;
         port.onmessage = ({ data }) => {
           if (data?.type === 'template.ready') {
+            clearReadyTimer();
             status.textContent = 'ready';
+            stageMessage.hidden = true;
+            retry.hidden = true;
             publish();
           }
           if (data?.type === 'template.pong') status.textContent = 'ready · heartbeat';
         };
         frame.contentWindow.postMessage({ type: 'host.connect', protocolVersion: 1, sessionId }, '*', [channel.port2]);
+        readyTimer = setTimeout(() => {
+          showFailure('模板入口已加载，但没有发送 template.ready，请检查 Runtime 协议。', currentSequence);
+        }, 6000);
+      });
+      frame.addEventListener('error', () => {
+        showFailure('模板入口文件无法加载，请检查 manifest.json 的 entry 和本地资源。', loadSequence);
       });
       document.querySelectorAll('[data-phase]').forEach((button) =>
         button.addEventListener('click', () => {

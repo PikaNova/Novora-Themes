@@ -1,5 +1,6 @@
 node_modules/
 .test-check/
+.tools/
 coverage/
 *.log
 .DS_Store

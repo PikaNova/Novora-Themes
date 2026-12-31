@@ -1,5 +1,5 @@
 const { createServer } = require('node:http');
-const { readFile, stat } = require('node:fs/promises');
+const { readFile, readdir, stat } = require('node:fs/promises');
 const path = require('node:path');
 
 const projectRoot = path.resolve(__dirname, '..');
@@ -15,6 +15,47 @@ const mime = new Map([
   ['.webp', 'image/webp'],
   ['.woff2', 'font/woff2'],
 ]);
+
+async function listTemplateIndex() {
+  const templatesRoot = path.join(publicRoot, 'templates');
+  const idPattern = /^[a-z0-9][a-z0-9._-]{2,127}$/;
+  const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+  const entries = [];
+  for (const idEntry of await readdir(templatesRoot, { withFileTypes: true })) {
+    if (!idEntry.isDirectory() || !idPattern.test(idEntry.name)) continue;
+    const idRoot = path.join(templatesRoot, idEntry.name);
+    for (const versionEntry of await readdir(idRoot, { withFileTypes: true })) {
+      if (!versionEntry.isDirectory() || !versionPattern.test(versionEntry.name)) continue;
+      const root = path.join(idRoot, versionEntry.name);
+      try {
+        const manifest = JSON.parse(await readFile(path.join(root, 'manifest.json'), 'utf8'));
+        if (
+          typeof manifest.id !== 'string' ||
+          typeof manifest.name !== 'string' ||
+          manifest.version !== versionEntry.name
+        )
+          continue;
+        if (
+          typeof manifest.entry !== 'string' ||
+          !/^(?:[A-Za-z0-9_][A-Za-z0-9_.-]*\/)*[A-Za-z0-9_][A-Za-z0-9_.-]*\.html$/.test(manifest.entry)
+        )
+          continue;
+        const entryPath = path.join(root, manifest.entry);
+        const info = await stat(entryPath);
+        if (!info.isFile()) continue;
+        entries.push({
+          id: manifest.id,
+          name: manifest.name,
+          version: manifest.version,
+          entry: `/templates/${idEntry.name}/${versionEntry.name}/${manifest.entry}`,
+        });
+      } catch {
+        // Invalid local packages are reported by the template validator, not exposed to the runtime frame.
+      }
+    }
+  }
+  return entries.sort((left, right) => left.id.localeCompare(right.id) || right.version.localeCompare(left.version));
+}
 
 function resolveRequestPath(pathname) {
   if (pathname === '/template-harness.html') return path.join(publicRoot, 'template-harness.html');
@@ -35,6 +76,16 @@ createServer(async (req, res) => {
   let filePath;
   try {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    if (url.pathname === '/template-index.json') {
+      const body = JSON.stringify(await listTemplateIndex());
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     filePath = resolveRequestPath(url.pathname);
   } catch {
     filePath = null;

@@ -31,14 +31,23 @@ async function waitFor(url) {
     const base = `http://127.0.0.1:${port}`;
     const harness = await waitFor(`${base}/template-harness.html`);
     assert.equal(harness.status, 200);
+    const harnessHtml = await harness.text();
     assert.match(harness.headers.get('content-type') || '', /text\/html/);
+    assert.match(harnessHtml, /id="retry"/);
+    assert.match(harnessHtml, /模板加载失败/);
+    assert.match(harnessHtml, /template\.ready/);
 
-    const entry = await fetch(`${base}/templates/phase-zero/1.0.0/index.html`);
+    const index = await fetch(`${base}/template-index.json`);
+    assert.equal(index.status, 200);
+    const templates = await index.json();
+    assert.ok(templates.some((template) => template.id === 'novora.phase-zero' && template.version === '1.0.1'));
+
+    const entry = await fetch(`${base}/templates/phase-zero/1.0.1/index.html`);
     assert.equal(entry.status, 200);
     assert.match(entry.headers.get('content-security-policy') || '', /sandbox allow-scripts/);
     assert.match(entry.headers.get('content-security-policy') || '', /default-src 'none'/);
 
-    const script = await fetch(`${base}/templates/phase-zero/1.0.0/board.js`);
+    const script = await fetch(`${base}/templates/phase-zero/1.0.1/board.js`);
     assert.equal(script.status, 200);
     assert.match(script.headers.get('content-type') || '', /text\/javascript/);
     console.log('Template harness smoke test passed.');
