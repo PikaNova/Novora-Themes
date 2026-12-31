@@ -1,0 +1,12 @@
+{
+  "manifestVersion": 1,
+  "id": "novora.classroom-light",
+  "name": "教室明亮",
+  "version": "1.0.0",
+  "templateApiVersion": 1,
+  "entry": "index.html",
+  "theme": "light",
+  "license": "MIT",
+  "mobileReady": true,
+  "supportsReducedMotion": true
+}

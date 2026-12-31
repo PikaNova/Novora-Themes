@@ -58,6 +58,8 @@ http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
 | `src/services/templateInstallations.ts`    | Cache Storage 安装、索引更新和版本回滚。          |
 | `src/utils/templateInstallations.ts`       | 纯函数形式的安装索引规则。                        |
 | `public/templates/phase-zero/1.0.1`        | 官方 Phase Zero 示例模板。                        |
+| `public/templates/classroom-light/1.0.0`   | 官方 Classroom Light 固定版本模板。              |
+| `public/templates/information-dense/1.0.0` | 官方 Information Dense 固定版本模板。            |
 | `public/template-harness.html`             | 独立浏览器 Harness 的控制界面和宿主循环。         |
 | `src/pages/TemplatePreviewPage.tsx`        | 宿主侧 React 预览适配，作为参考实现保留。         |
 | `tests`                                    | 契约、Runtime、快照、导入、安装和官方模板包测试。 |
@@ -125,3 +127,4 @@ http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
 整体路线、阶段状态和已完成记录见主应用方案文档 `Novora-development/documents/novora-classroom-template-marketplace-plan.md`；本仓库的本地开发记录见工作区 `版本更新记录/2.8.5/novora-themes/`。
 
 开发者流程的阶段进度和独立测试报告见 docs/author-workflow-progress.md 与 docs/author-workflow-test-report.md。
+
