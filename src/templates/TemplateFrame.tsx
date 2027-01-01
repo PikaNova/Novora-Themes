@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { TemplateRuntimeStatus, TemplateSnapshot } from '../shared/templateContracts.js';
 import { createTemplateRuntime } from './templateRuntime.js';
 
-const PREVIEW_TEMPLATE_URL = '/templates/phase-zero/1.0.1/index.html';
+const PREVIEW_TEMPLATE_URL = '/templates/phase-zero/1.0.2/index.html';
 
 interface TemplateFrameProps {
   snapshot: TemplateSnapshot;

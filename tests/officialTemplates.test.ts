@@ -68,3 +68,14 @@ test('every official template is a valid, self-contained package', () => {
     );
   }
 });
+
+test('new official package documents opt out of browser translation before startup', () => {
+  for (const [slug, version] of [
+    ['phase-zero', '1.0.2'],
+    ['classroom-light', '1.0.1'],
+    ['information-dense', '1.0.1'],
+  ]) {
+    const html = readFileSync(path.join(templatesRoot, slug, version, 'index.html'), 'utf8');
+    assert.match(html, /<html[^>]*translate="no"[^>]*class="notranslate"/);
+  }
+});

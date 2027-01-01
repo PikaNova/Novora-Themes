@@ -131,3 +131,11 @@ http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
 开发者流程的阶段进度和独立测试报告见 docs/author-workflow-progress.md 与 docs/author-workflow-test-report.md。
 
 中央目录提交前运行 `npm run marketplace:validate`；签名发布流程见 `docs/MARKETPLACE-PUBLISHING.md`。
+
+## 自动翻译与大屏稳定性
+
+教室大屏的科目、状态和倒计时不应由浏览器自动翻译。新模板入口应在初始 HTML 的 `<html>` 上声明 `lang="zh-CN" translate="no" class="notranslate"`；iframe 内部是独立文档，不能依赖宿主页面的声明。初始 `<head>` 同时包含 `<meta name="google" content="notranslate" />`。
+
+已提供兼容更新：教室时序 `1.0.2`、教室明亮 `1.0.1`、信息密度 `1.0.1`。旧版本目录保持不变，新建模板从教室时序 `1.0.2` 复制。已固定旧版本的学校应明确选择更新，宿主不会偷偷更换版本。
+
+这些源包的中央市场发布仍遵循 `docs/MARKETPLACE-PUBLISHING.md`：先提交源码，再用实际不可变提交号更新目录、校验和签名；不要为未提交的源码填写历史提交号或覆盖已发布包。

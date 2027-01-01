@@ -7,7 +7,7 @@ const projectRoot =
   path.basename(path.dirname(import.meta.dirname)) === '.tools'
     ? path.resolve(import.meta.dirname, '../..')
     : path.resolve(import.meta.dirname, '..');
-const sourceTemplate = path.join(projectRoot, 'public', 'templates', 'phase-zero', '1.0.1');
+const sourceTemplate = path.join(projectRoot, 'public', 'templates', 'phase-zero', '1.0.2');
 
 function usage(): never {
   console.error('Usage: npm run create-template -- <id> [version]');
