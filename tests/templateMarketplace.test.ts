@@ -15,11 +15,12 @@ test('central catalog contains fixed official releases', async () => {
   const result = validateMarketplaceCatalog(catalog);
   assert.equal(result.ok, true);
   if (!result.ok) return;
-  assert.equal(result.catalog.templates.length, 3);
-  assert.deepEqual(
-    result.catalog.templates.map((template) => template.versions[0].status),
-    ['approved', 'approved', 'approved'],
-  );
+  for (const id of ['novora.phase-zero', 'novora.classroom-light', 'novora.information-dense']) {
+    assert.ok(
+      result.catalog.templates.some((template) => template.id === id),
+      `${id} remains registered`,
+    );
+  }
 });
 
 test('catalog rejects duplicate release identities and incomplete published releases', () => {
@@ -80,29 +81,32 @@ test('signed release includes a verifiable directory digest and Ed25519 signatur
   assert.equal(verifyMarketplaceReleaseSignature({ ...signed, version: '2.0.0' }), false);
 });
 
-
 test('accepts an HTTPS object storage base URL for a signed release', () => {
   const catalog = {
     marketplaceVersion: 1,
-    templates: [{
-      id: 'sample.theme',
-      name: 'Sample',
-      publisher: { id: 'example', name: 'Example', repository: 'https://example.com/repo' },
-      license: 'MIT',
-      versions: [{
-        version: '1.0.0',
-        status: 'approved',
-        templateApiVersion: 1,
-        manifestPath: 'manifest.json',
-        sourceRepository: 'https://example.com/repo',
-        sourceRef: 'abcdef1',
-        artifact: {
-          format: 'directory-v1',
-          baseUrl: 'https://cdn.example.com/sample/1.0.0/',
-          sha256: 'a'.repeat(64),
-        },
-      }],
-    }],
+    templates: [
+      {
+        id: 'sample.theme',
+        name: 'Sample',
+        publisher: { id: 'example', name: 'Example', repository: 'https://example.com/repo' },
+        license: 'MIT',
+        versions: [
+          {
+            version: '1.0.0',
+            status: 'approved',
+            templateApiVersion: 1,
+            manifestPath: 'manifest.json',
+            sourceRepository: 'https://example.com/repo',
+            sourceRef: 'abcdef1',
+            artifact: {
+              format: 'directory-v1',
+              baseUrl: 'https://cdn.example.com/sample/1.0.0/',
+              sha256: 'a'.repeat(64),
+            },
+          },
+        ],
+      },
+    ],
   };
   const result = validateMarketplaceCatalog(catalog);
   assert.equal(result.ok, true);

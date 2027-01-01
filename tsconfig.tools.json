@@ -12,6 +12,9 @@
     "scripts/create-template.ts",
     "scripts/validate-template.ts",
     "scripts/validate-marketplace-catalog.ts",
-    "scripts/sign-template-release.ts"
+    "scripts/sign-template-release.ts",
+    "src/services/marketplaceBuild.ts",
+    "scripts/build-marketplace.ts",
+    "scripts/publish-marketplace.ts"
   ]
 }

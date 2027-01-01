@@ -19,7 +19,8 @@
           "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
           "sourceRef": "8afef97"
         }
-      ]
+      ],
+      "description": "深色大字与清晰时序，专注眼前这一场考试。"
     },
     {
       "id": "novora.classroom-light",
@@ -39,7 +40,8 @@
           "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
           "sourceRef": "8afef97"
         }
-      ]
+      ],
+      "description": "明亮、克制，让教室里的每一眼都轻松。"
     },
     {
       "id": "novora.information-dense",
@@ -59,7 +61,8 @@
           "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
           "sourceRef": "8afef97"
         }
-      ]
+      ],
+      "description": "当前考试与后续安排，让更多信息井然有序。"
     }
   ]
 }

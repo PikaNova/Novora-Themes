@@ -1,0 +1,68 @@
+name: Publish marketplace
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-publish
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: node scripts/check-marketplace-immutability.mjs
+        env:
+          MARKETPLACE_BASE_SHA: ${{ github.event.before }}
+      - run: npm run marketplace:build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketplace-candidate
+          path: artifacts/marketplace-candidate.json
+          retention-days: 7
+  publish:
+    needs: prepare
+    environment: marketplace
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: marketplace-candidate
+          path: artifacts
+      - run: npm run marketplace:publish
+        env:
+          MARKETPLACE_SIGNING_KEY: ${{ secrets.MARKETPLACE_SIGNING_KEY }}
+      - name: Publish complete immutable snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: marketplace-${{ github.sha }}
+        run: |
+          # Failed uploads stay draft; schools never discover partial releases.
+          if gh release view "$TAG" --json isDraft --jq '.isDraft' | grep -q false; then
+            echo 'This commit is already published'; exit 0
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Marketplace $GITHUB_SHA" --notes "Generated from merged template catalog."
+          gh release upload "$TAG" artifacts/marketplace.json --clobber
+          gh release edit "$TAG" --draft=false --latest=false

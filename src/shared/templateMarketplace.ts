@@ -26,6 +26,7 @@ export interface MarketplaceArtifact {
   path?: string;
   baseUrl?: string;
   sha256: string;
+  files?: string[];
 }
 
 export interface MarketplaceRelease {
@@ -114,8 +115,7 @@ function validateArtifact(value: unknown, errors: string[], pathName: string): v
   if (value.format !== MARKETPLACE_ARTIFACT_FORMAT) errors.push(`${pathName}.format is unsupported`);
   const hasPath = isString(value.path, 512) && !value.path.startsWith('/') && !value.path.includes('..');
   const hasBaseUrl =
-    isString(value.baseUrl, 2048) &&
-    (value.baseUrl.startsWith('/') || /^https:\/\/[^\s]+$/.test(value.baseUrl));
+    isString(value.baseUrl, 2048) && (value.baseUrl.startsWith('/') || /^https:\/\/[^\s]+$/.test(value.baseUrl));
   if (!hasPath && !hasBaseUrl) {
     errors.push(`${pathName} must provide a safe path or HTTPS baseUrl`);
   }

@@ -1,0 +1,13 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { buildMarketplaceBundle } from '../src/services/marketplaceBuild.js';
+const revision = process.env.GITHUB_SHA || process.argv[2];
+const output = process.argv[3] || 'artifacts/marketplace-candidate.json';
+const bundle = await buildMarketplaceBundle(
+  process.cwd(),
+  JSON.parse(await readFile('catalog/index.json', 'utf8')),
+  revision || '',
+);
+await mkdir(path.dirname(output), { recursive: true });
+await writeFile(output, JSON.stringify(bundle));
+console.log(`Prepared ${bundle.packages.length} packages at ${revision}`);

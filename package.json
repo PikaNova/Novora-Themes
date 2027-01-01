@@ -19,7 +19,9 @@
     "format": "prettier --write .",
     "harness": "node scripts/serve-template-harness.cjs",
     "marketplace:validate": "npm run tools:build && node .tools/scripts/validate-marketplace-catalog.js",
-    "marketplace:sign": "npm run tools:build && node .tools/scripts/sign-template-release.js"
+    "marketplace:sign": "npm run tools:build && node .tools/scripts/sign-template-release.js",
+    "marketplace:build": "npm run tools:build && node .tools/scripts/build-marketplace.js",
+    "marketplace:publish": "npm run tools:build && node .tools/scripts/publish-marketplace.js"
   },
   "keywords": [
     "novora",

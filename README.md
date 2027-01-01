@@ -122,15 +122,12 @@ http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
 
 ## 发布协作模式
 
-模板作者维护自己的模板仓库；`PikaNova/Novora-Themes` 提供版本化契约、Runtime、官方示例、作者工具和测试流程。作者完成本地开发后，向本仓库提交模板概述文件 Pull Request，包含作者仓库、固定版本或提交引用、预览信息、兼容性和许可证。Novora 作者审核并合并后，中央目录才可被看板获取。
+作者在自己的 GitHub 仓库开发模板，向本仓库 `catalog/index.json` 提交固定版本与完整提交 SHA 的 PR。维护者在 GitHub 或作者端审核；合并后由 Actions 自动构建、签名并发布，作者端同步成功后向学校和网站提供同一目录。作者不需要登录服务器或手动导入签名记录。
 
-看板不会直接跟随作者仓库的任意分支或 `latest`，也不会把未审核的开发预览提供给学校设备。正式接入仍需经过包校验、完整性/签名验证、兼容性检查、本地安装和故障回退。学校只负责选择、安装、配置和下发已批准版本，不承担市场审核。
-
-整体路线、阶段状态和已完成记录见主应用方案文档 `Novora-development/documents/novora-classroom-template-marketplace-plan.md`；本仓库的本地开发记录见工作区 `版本更新记录/2.8.5/novora-themes/`。
-
-开发者流程的阶段进度和独立测试报告见 docs/author-workflow-progress.md 与 docs/author-workflow-test-report.md。
-
-中央目录提交前运行 `npm run marketplace:validate`；签名发布流程见 `docs/MARKETPLACE-PUBLISHING.md`。
+- 投稿格式与发布设置：[中央目录与发布](docs/MARKETPLACE-PUBLISHING.md)。
+- 独立模板网站：[website/](website/)，可单独静态部署，提供浏览、详情和投稿入口。
+- 已登记版本不能覆盖，修改需增加新版本；下架通过 PR 修改状态，保留历史。
+- 模板包和 SDK 使用 MIT 许可证；宿主应用仓库可继续保持独立授权。
 
 ## 自动翻译与大屏稳定性
 

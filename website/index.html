@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="发现适合教室的 Novora 看板模板。浏览设计、了解兼容性，或通过 GitHub 分享你的作品。"
+    />
+    <title>模板市场 · Novora</title>
+    <link rel="stylesheet" href="./site.css" />
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳到内容</a>
+    <header class="site-header wrap">
+      <a class="brand" href="#" aria-label="Novora 模板市场首页"
+        ><span class="brand-mark" aria-hidden="true">N<span>·</span></span
+        ><span translate="no">NOVORA</span><span class="brand-divider"></span
+        ><span class="brand-label">模板市场</span></a
+      >
+      <nav aria-label="主导航">
+        <a href="#" data-nav="catalog">探索模板</a
+        ><a href="#contribute" data-nav="contribute">开发与投稿 <span aria-hidden="true">↗</span></a
+        ><a href="https://github.com/PikaNova/Novora-Themes" target="_blank" rel="noreferrer" class="github-link"
+          >GitHub ↗</a
+        >
+      </nav>
+    </header>
+    <main id="content" class="wrap" tabindex="-1">
+      <section id="catalog-view">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">THE CLASSROOM, REIMAGINED / 模板集</p>
+            <h1>同一个教室。<br /><span>不止一种视角。</span></h1>
+          </div>
+          <div class="hero-aside">
+            <span class="edition">DESIGNED FOR THE CLASSROOM</span>
+            <p>让考试信息清晰可见，<br />也让每间教室拥有自己的表达。</p>
+            <a href="#contribute" class="text-link">为 Novora 设计一个模板 <span>↗</span></a>
+          </div>
+        </div>
+        <div class="catalog-toolbar">
+          <div class="filters" role="group" aria-label="模板分类">
+            <button data-filter="all" aria-pressed="true">全部模板</button
+            ><button data-filter="official" aria-pressed="false">官方出品</button
+            ><button data-filter="community" aria-pressed="false">社区创作</button>
+          </div>
+          <label class="search"
+            ><span aria-hidden="true">⌕</span><span class="sr-only">搜索模板名称、作者或简介</span
+            ><input id="search" type="search" placeholder="搜索模板、作者…" autocomplete="off"
+          /></label>
+        </div>
+        <div class="catalog-caption">
+          <span id="count" role="status">正在读取已发布目录…</span><span>1920 × 1080 · 设计基线</span>
+        </div>
+        <div id="catalog-status" aria-live="polite"></div>
+        <div id="templates" class="template-grid"></div>
+        <aside class="contribute-strip">
+          <div>
+            <p class="eyebrow">MADE BY YOU</p>
+            <h2>下一种视角，来自你。</h2>
+            <p>从官方示例出发，用 HTML、CSS 和 JavaScript 创作。</p>
+          </div>
+          <a class="button" href="#contribute">开始创作 <span>↗</span></a>
+        </aside>
+      </section>
+      <section id="detail-view" hidden></section>
+      <section id="contribute-view" hidden>
+        <a href="#" class="back">← 探索模板</a>
+        <p class="eyebrow">AUTHOR GUIDE / 创作指南</p>
+        <h1 class="page-title">把你的设计，<br />带进更多教室。</h1>
+        <p class="lede">在自己的仓库开发，通过 GitHub PR 投稿。审核与发布过程公开可追溯，不需要登录作者后台。</p>
+        <ol class="guide-steps">
+          <li>
+            <span>01</span>
+            <div>
+              <h2>从一个可运行的模板开始</h2>
+              <p>
+                获取开发仓库，使用脚手架创建模板，在 Harness 中预览。模板只负责展示，时间、权限与考试数据由 Novora
+                宿主管理。
+              </p>
+              <pre><code>npm run create-template -- my-template 1.0.0
+npm run harness</code></pre>
+              <a href="https://github.com/PikaNova/Novora-Themes#模板作者流程" target="_blank" rel="noreferrer"
+                >阅读开发文档 ↗</a
+              >
+            </div>
+          </li>
+          <li>
+            <span>02</span>
+            <div>
+              <h2>固定版本，检查实际效果</h2>
+              <p>
+                包内资源自包含；每次修改使用新的版本。先在 1920 × 1080
+                下检查候考、考试中、结束、离线等状态，再执行目录校验和测试。
+              </p>
+              <pre><code>npm run validate:template -- public/templates/my-template/1.0.0
+npm run marketplace:validate</code></pre>
+            </div>
+          </li>
+          <li>
+            <span>03</span>
+            <div>
+              <h2>提交 PR，等待审核</h2>
+              <p>
+                在中央目录登记仓库、完整提交 SHA、manifest
+                路径、版本和许可证。附上截图与校验结果。合并后自动发布，作者端同步完成后，模板才会出现在这里和学校端。
+              </p>
+              <a
+                class="button"
+                id="submit-link"
+                href="https://github.com/PikaNova/Novora-Themes/compare"
+                target="_blank"
+                rel="noreferrer"
+                >前往 GitHub 投稿 ↗</a
+              ><a
+                class="guide-doc"
+                href="https://github.com/PikaNova/Novora-Themes/blob/main/docs/MARKETPLACE-PUBLISHING.md"
+                target="_blank"
+                rel="noreferrer"
+                >查看投稿格式</a
+              >
+            </div>
+          </li>
+        </ol>
+      </section>
+    </main>
+    <footer class="site-footer wrap">
+      <a class="brand" href="#" translate="no">NOVORA <span class="footer-sub">/ THEMES</span></a>
+      <p>清晰呈现，每一个重要时刻。</p>
+      <a href="https://github.com/PikaNova/Novora-Themes/issues" target="_blank" rel="noreferrer">反馈问题 ↗</a>
+    </footer>
+    <template id="card-template"
+      ><article class="template-card">
+        <a class="template-card__link"
+          ><div class="screen">
+            <img loading="lazy" alt="" />
+            <div class="screen-fallback" hidden>预览图尚未提供</div>
+            <span class="screen-open" aria-hidden="true">↗</span>
+          </div>
+          <div class="card-topline"><span class="card-category"></span><span class="card-version"></span></div>
+          <h2></h2>
+          <p class="card-description"></p>
+          <div class="card-author"></div
+        ></a></article
+    ></template>
+  </body>
+</html>
