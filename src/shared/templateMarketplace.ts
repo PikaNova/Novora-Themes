@@ -1,3 +1,8 @@
+import {
+  isMarketplaceSecurityUpdate,
+  securityUpdateIdentity,
+  type MarketplaceSecurityUpdate,
+} from './marketplaceSecurity.js';
 import { createHash, createPrivateKey, createPublicKey, sign, verify, type KeyObject } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -66,6 +71,7 @@ export interface MarketplaceTemplate {
 export interface MarketplaceCatalog {
   marketplaceVersion: typeof MARKETPLACE_CATALOG_VERSION;
   templates: MarketplaceTemplate[];
+  securityUpdates?: MarketplaceSecurityUpdate[];
 }
 
 const idPattern = /^[a-z0-9][a-z0-9._-]{2,127}$/;
@@ -205,8 +211,25 @@ export function validateMarketplaceCatalog(
   if (value.marketplaceVersion !== MARKETPLACE_CATALOG_VERSION) {
     errors.push(`marketplaceVersion must be ${MARKETPLACE_CATALOG_VERSION}`);
   }
-  if (!Array.isArray(value.templates) || value.templates.length === 0) {
-    errors.push('templates must be a non-empty array');
+  if (
+    !Array.isArray(value.templates) ||
+    (value.templates.length === 0 && (!Array.isArray(value.securityUpdates) || value.securityUpdates.length === 0))
+  ) {
+    errors.push('templates must be non-empty unless release safety statements are provided');
+  }
+  if (value.securityUpdates !== undefined) {
+    const identities = new Set<string>();
+    if (!Array.isArray(value.securityUpdates)) errors.push('securityUpdates must be an array');
+    else
+      for (const update of value.securityUpdates) {
+        if (!isMarketplaceSecurityUpdate(update)) {
+          errors.push('Invalid release safety statement');
+          continue;
+        }
+        const identity = securityUpdateIdentity(update);
+        if (identities.has(identity)) errors.push('Duplicate release safety identity');
+        identities.add(identity);
+      }
   }
   const templateIds = new Set<string>();
   const releaseKeys = new Set<string>();
