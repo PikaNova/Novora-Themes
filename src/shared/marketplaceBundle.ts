@@ -2,11 +2,11 @@ import { createHash } from 'node:crypto';
 import type { MarketplaceCatalog } from './templateMarketplace.js';
 
 export interface MarketplaceBundle {
-  bundleVersion: 1;
+  /** v2 is a signed directory: package bytes live in developer Release assets. */
+  bundleVersion: 2;
   revision: string;
   createdAt: string;
   catalog: MarketplaceCatalog;
-  packages: Array<{ templateId: string; version: string; files: Array<{ path: string; base64: string }> }>;
   signature?: { algorithm: 'ed25519'; publicKey: string; value: string };
 }
 

@@ -1,6 +1,7 @@
 import { createHash, createPrivateKey, createPublicKey, sign, verify, type KeyObject } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { releaseAssetUrl, validateReleaseDownload, type ReleaseDownload } from './templateReleasePackage.js';
 
 export const MARKETPLACE_CATALOG_VERSION = 1 as const;
 export const MARKETPLACE_SIGNATURE_ALGORITHM = 'ed25519' as const;
@@ -27,6 +28,7 @@ export interface MarketplaceArtifact {
   baseUrl?: string;
   sha256: string;
   files?: string[];
+  download?: ReleaseDownload;
 }
 
 export interface MarketplaceRelease {
@@ -36,6 +38,8 @@ export interface MarketplaceRelease {
   manifestPath: string;
   sourceRepository: string;
   sourceRef: string;
+  /** Author-owned Release attachment; only metadata is submitted to the central catalog. */
+  releaseAsset?: { tag: string; name: string; size: number; sha256: string };
   artifact?: MarketplaceArtifact;
   signature?: MarketplaceReleaseSignature;
   revokedAt?: string;
@@ -146,9 +150,34 @@ function validateRelease(value: unknown, errors: string[], pathName: string): va
   if (!isString(value.sourceRef, 128) || !commitPattern.test(value.sourceRef)) {
     errors.push(`${pathName}.sourceRef must be an immutable commit SHA`);
   }
+  if (value.releaseAsset !== undefined) {
+    try {
+      if (!isRecord(value.releaseAsset)) throw new Error('releaseAsset must be an object');
+      const asset = value.releaseAsset;
+      validateReleaseDownload(
+        {
+          url: releaseAssetUrl(String(value.sourceRepository), asset.tag as string, asset.name as string),
+          size: asset.size,
+          sha256: asset.sha256,
+        },
+        String(value.sourceRepository),
+      );
+      if (value.manifestPath !== 'manifest.json')
+        throw new Error('manifestPath must be manifest.json inside the Release package');
+    } catch (error) {
+      errors.push(`${pathName}.releaseAsset: ${(error as Error).message}`);
+    }
+  }
   if (value.status === 'published' && !value.artifact)
     errors.push(`${pathName}.artifact is required for published releases`);
   if (value.artifact) validateArtifact(value.artifact, errors, `${pathName}.artifact`);
+  if (isRecord(value.artifact) && value.artifact.download !== undefined) {
+    try {
+      validateReleaseDownload(value.artifact.download, String(value.sourceRepository));
+    } catch (error) {
+      errors.push(`${pathName}.artifact.download: ${(error as Error).message}`);
+    }
+  }
   if (value.status === 'published' && !value.signature)
     errors.push(`${pathName}.signature is required for published releases`);
   if (value.signature) validateSignature(value.signature, errors, `${pathName}.signature`);

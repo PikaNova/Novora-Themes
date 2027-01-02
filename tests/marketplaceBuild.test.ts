@@ -1,94 +1,127 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { buildMarketplaceBundle } from '../src/services/marketplaceBuild.js';
-import { hashBundleFiles } from '../src/shared/marketplaceBundle.js';
+import { packageTemplateDirectory } from '../src/services/templateReleasePackage.js';
+import { hashReleaseFiles, parseReleasePackage, releaseAssetUrl } from '../src/shared/templateReleasePackage.js';
 
-test('merged catalog produces complete packages without changing source files', async () => {
+test('v2 directory keeps official assets separate and leaves the source catalog unchanged', async () => {
   const catalog = JSON.parse(await readFile('catalog/index.json', 'utf8'));
-  catalog.templates = catalog.templates.filter((template: any) => template.id === 'novora.phase-zero');
   const before = structuredClone(catalog);
-  const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'b'.repeat(40));
+  const assets = new Map<string, Buffer>();
+  const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'b'.repeat(40), {
+    writeOfficialAsset: async (name, bytes) => {
+      assets.set(name, bytes);
+    },
+  });
   assert.deepEqual(catalog, before);
-  const releases = catalog.templates.flatMap((template: any) =>
-    template.versions.filter((release: any) => !['unpublished', 'revoked'].includes(release.status)),
-  );
-  assert.equal(bundle.packages.length, releases.length);
-  for (const template of bundle.catalog.templates) {
+  assert.equal(bundle.bundleVersion, 2);
+  assert.equal('packages' in bundle, false);
+  for (const template of bundle.catalog.templates)
     for (const release of template.versions) {
-      const pkg = bundle.packages.find((pkg) => pkg.templateId === template.id && pkg.version === release.version)!;
+      const pkg = parseReleasePackage(assets.get(`${template.id}-${release.version}.novora-template.json`)!);
       assert.equal(release.sourceRef, 'b'.repeat(40));
       assert.equal(release.manifestPath, 'manifest.json');
       assert.equal(release.artifact?.baseUrl, `/template-packages/${template.id}/${release.version}/`);
-      assert.equal(release.artifact?.sha256, hashBundleFiles(pkg.files));
-      assert.deepEqual(release.artifact.files, pkg.files.map((file) => file.path).sort());
+      assert.equal(release.artifact?.sha256, hashReleaseFiles(pkg.files));
+      assert.deepEqual(release.artifact?.files, pkg.files.map((file) => file.path).sort());
     }
-  }
   catalog.templates.forEach((template: any) =>
     template.versions.forEach((release: any) => (release.status = 'unpublished')),
   );
-  const empty = await buildMarketplaceBundle(process.cwd(), catalog, 'c'.repeat(40));
-  assert.equal(empty.catalog.templates.length, 0);
-  assert.equal(empty.packages.length, 0);
+  assert.equal((await buildMarketplaceBundle(process.cwd(), catalog, 'c'.repeat(40))).catalog.templates.length, 0);
 });
 
-test('third-party package is read from the exact pinned repository revision', async () => {
-  const { execFileSync } = await import('node:child_process');
-  const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises');
-  const { tmpdir } = await import('node:os');
-  const path = await import('node:path');
-  const { pathToFileURL } = await import('node:url');
-  const directory = await mkdtemp(path.join(tmpdir(), 'novora-author-repo-'));
-  const envNames = ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0'];
-  const saved = envNames.map((key) => process.env[key]);
-  try {
-    const manifest = JSON.parse(await readFile('public/templates/phase-zero/1.0.1/manifest.json', 'utf8'));
-    manifest.id = 'example.morning';
-    await mkdir(path.join(directory, 'theme'));
-    await writeFile(path.join(directory, 'theme/manifest.json'), JSON.stringify(manifest));
-    await writeFile(path.join(directory, 'theme/index.html'), '<h1>Morning</h1>');
-    execFileSync('git', ['init', directory], { stdio: 'ignore' });
-    execFileSync('git', ['-C', directory, 'add', '.']);
-    execFileSync(
-      'git',
-      ['-C', directory, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-m', 'fixture'],
-      { stdio: 'ignore' },
-    );
-    const sha = execFileSync('git', ['-C', directory, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    process.env.GIT_CONFIG_COUNT = '1';
-    process.env.GIT_CONFIG_KEY_0 = `url.${pathToFileURL(directory).href}.insteadOf`;
-    process.env.GIT_CONFIG_VALUE_0 = 'https://github.com/example/morning';
-    const catalog = {
-      marketplaceVersion: 1,
-      templates: [
-        {
-          id: manifest.id,
-          name: 'Morning',
-          publisher: { id: 'example', name: 'Example', repository: 'https://github.com/example/morning' },
-          license: 'MIT',
-          versions: [
-            {
-              version: manifest.version,
-              status: 'submitted',
-              templateApiVersion: 1,
-              manifestPath: 'theme/manifest.json',
-              sourceRepository: 'https://github.com/example/morning',
-              sourceRef: sha,
-            },
-          ],
-        },
-      ],
-    };
-    const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'c'.repeat(40));
-    assert.equal(bundle.packages[0].templateId, manifest.id);
-    assert.equal(bundle.catalog.templates[0].versions[0].sourceRef, sha);
-    catalog.templates[0].versions[0].sourceRef = 'main';
-    await assert.rejects(buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40)), /commit SHA/);
-  } finally {
-    envNames.forEach((name, index) => {
-      if (saved[index] === undefined) delete process.env[name];
-      else process.env[name] = saved[index];
-    });
-    await rm(directory, { recursive: true, force: true });
-  }
+test('community submission downloads the exact developer Release asset without republishing or source execution', async () => {
+  const original = await packageTemplateDirectory('public/templates/phase-zero/1.0.1');
+  assert.deepEqual(
+    await packageTemplateDirectory('public/templates/phase-zero/1.0.1'),
+    original,
+    'deterministic developer package',
+  );
+  const value = JSON.parse(original.toString());
+  const manifestFile = value.files.find((file: any) => file.path === 'manifest.json');
+  const manifest = JSON.parse(Buffer.from(manifestFile.base64, 'base64').toString());
+  manifest.id = 'example.morning';
+  manifestFile.base64 = Buffer.from(JSON.stringify(manifest)).toString('base64');
+  const bytes = Buffer.from(JSON.stringify(value));
+  const asset = {
+    tag: 'v1.0.1',
+    name: 'morning-1.0.1.novora-template.json',
+    size: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  };
+  const release = {
+    version: manifest.version,
+    status: 'submitted',
+    templateApiVersion: 1,
+    manifestPath: 'manifest.json',
+    sourceRepository: 'https://github.com/example/morning',
+    sourceRef: 'a'.repeat(40),
+    releaseAsset: asset,
+  };
+  const catalog = {
+    marketplaceVersion: 1,
+    templates: [
+      {
+        id: manifest.id,
+        name: 'Morning',
+        publisher: { id: 'example', name: 'Example', repository: release.sourceRepository },
+        license: 'MIT',
+        versions: [release],
+      },
+    ],
+  };
+  let downloads = 0;
+  const options = {
+    fetcher: (async (url, init) => {
+      downloads++;
+      assert.equal(url, releaseAssetUrl(release.sourceRepository, asset.tag, asset.name));
+      assert.equal(new Headers(init?.headers).has('authorization'), false);
+      return new Response(bytes);
+    }) as typeof fetch,
+    writeOfficialAsset: async () => {
+      assert.fail('Community assets must never be re-uploaded');
+    },
+  };
+  const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'c'.repeat(40), options);
+  assert.equal(downloads, 1);
+  assert.equal('packages' in bundle, false);
+  const published = bundle.catalog.templates[0].versions[0];
+  assert.equal(published.sourceRef, release.sourceRef);
+  assert.equal(published.releaseAsset, undefined, 'school signature payload must not contain source-only fields');
+  assert.equal(published.artifact?.download?.sha256, asset.sha256);
+  assert.equal(JSON.stringify(bundle).includes('base64'), false);
+  release.releaseAsset.sha256 = '0'.repeat(64);
+  await assert.rejects(buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40), options), /SHA-256/);
+  release.releaseAsset.sha256 = createHash('sha256').update(bytes).digest('hex');
+  release.sourceRef = 'a'.repeat(7);
+  await assert.rejects(buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40), options), /full source commit/);
+  release.sourceRef = 'a'.repeat(40);
+  release.releaseAsset = undefined as any;
+  await assert.rejects(
+    buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40), options),
+    /releaseAsset metadata/,
+  );
+});
+
+test('data-only packages reject traversal, links disguised as resources and missing entries', () => {
+  const encode = (files: any[]) => Buffer.from(JSON.stringify({ packageVersion: 1, files }));
+  assert.throws(() => parseReleasePackage(encode([{ path: '../index.html', base64: '' }])), /resource path/);
+  assert.throws(() => parseReleasePackage(encode([{ path: 'script.exe', base64: '' }])), /resource path/);
+  const manifest = {
+    manifestVersion: 1,
+    templateApiVersion: 1,
+    id: 'example.theme',
+    version: '1.0.0',
+    entry: 'index.html',
+  };
+  assert.throws(
+    () =>
+      parseReleasePackage(
+        encode([{ path: 'manifest.json', base64: Buffer.from(JSON.stringify(manifest)).toString('base64') }]),
+      ),
+    /missing entry/,
+  );
 });

@@ -72,7 +72,9 @@
         <a href="#" class="back">← 探索模板</a>
         <p class="eyebrow">AUTHOR GUIDE / 创作指南</p>
         <h1 class="page-title">把你的设计，<br />带进更多教室。</h1>
-        <p class="lede">在自己的仓库开发，通过 GitHub PR 投稿。审核与发布过程公开可追溯，不需要登录作者后台。</p>
+        <p class="lede">
+          在自己的仓库开发并发布成品，通过 GitHub PR 投稿元数据。审核与发布过程公开可追溯，不需要登录作者后台。
+        </p>
         <ol class="guide-steps">
           <li>
             <span>01</span>
@@ -92,13 +94,13 @@ npm run harness</code></pre>
           <li>
             <span>02</span>
             <div>
-              <h2>固定版本，检查实际效果</h2>
+              <h2>固定版本，发布成品包</h2>
               <p>
                 包内资源自包含；每次修改使用新的版本。先在 1920 × 1080
-                下检查候考、考试中、结束、离线等状态，再执行目录校验和测试。
+                下检查候考、考试中、结束、离线等状态；打包成品后上传到自己仓库的公开 Release。
               </p>
               <pre><code>npm run validate:template -- public/templates/my-template/1.0.0
-npm run marketplace:validate</code></pre>
+npm run package:template -- public/templates/my-template/1.0.0 artifacts/my-template-1.0.0.novora-template.json</code></pre>
             </div>
           </li>
           <li>
@@ -106,8 +108,8 @@ npm run marketplace:validate</code></pre>
             <div>
               <h2>提交 PR，等待审核</h2>
               <p>
-                在中央目录登记仓库、完整提交 SHA、manifest
-                路径、版本和许可证。附上截图与校验结果。合并后自动发布，作者端同步完成后，模板才会出现在这里和学校端。
+                中央目录只登记版本、仓库、完整源码 SHA、Release
+                附件信息和许可证，不上传模板文件。附上截图与校验结果；合并后自动发布签名目录，作者端校验缓存成功后，模板才会出现在这里和学校端。
               </p>
               <a
                 class="button"

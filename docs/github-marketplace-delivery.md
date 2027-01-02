@@ -1,67 +1,48 @@
-# GitHub 模板市场：本地交付与上线清单
+# 模板市场交付链路
 
-日期：2027-01-01。本文件记录实现与验收证据；提交与远端推送状态以 Git 历史及工作区版本更新记录为准，推送不代表生产部署或验收完成。
+更新：2027-01-02。
 
-## 现在这条链路如何工作
+## 开发者拥有成品，官方拥有审核目录
 
 ```text
-作者自己的 GitHub 仓库 + 固定完整 SHA
-  → 向 PikaNova/Novora-Themes 的 catalog/index.json 提交 PR
-  → GitHub 或作者端审核、合并
-  → Actions 校验、构建完整包、签名并发布不可变 Release
-  → 作者端定期同步到持久目录，包完整后才切换公开清单
-  → 学校端和独立模板网站读取同一份作者端公开清单
+开发者仓库构建 → 自己的 GitHub Release（成品包）
+                         ↓ 元数据 PR
+官方 catalog/index.json → verify → 维护者合并
+                         ↓
+无密钥校验附件 → 签名 v2 目录 → 官方 marketplace Release
+                         ↓
+作者端验签 → 下载/复用各版本 → 校验缓存 → 原子切换清单
+                         ↓
+学校端 / 独立模板网站（仍访问作者端）
 ```
 
-GitHub 保存投稿、审核和发布事实。作者端既是维护者的审核入口，也是学校读取的持久分发副本。服务器临时不可用不阻止 GitHub 投稿、合并或发布；学校读取清单不实时访问 GitHub 或数据库。服务器整机故障仍会影响新清单与新包下载，不能把这一方案理解成源站高可用集群。
+社区投稿不上传模板源码或成品到官方仓库。官方不 clone 或执行开发者构建脚本，不把社区附件重新打包或转存到官方 Release。官方自有示例可继续保存在本仓库，发布时作为独立附件提供。
 
-独立网站位于 `../website/`，负责发现模板、搜索、分类、详情、版本与投稿指南；不维护另一套账号、审核库或学校安装逻辑。
+## 对外兼容不变
 
-## 修改位置
+- 学校继续读取作者端顶层 `marketplaceVersion/templates`，并从 `/template-packages/<id>/<version>/` 下载已验签的文件列表。
+- 每版本签名结构保持兼容；附件下载信息位于已签名的 `artifact.download`，不增加学校签名算法未覆盖的顶层字段。
+- 作者端兼容 v1 内嵌包快照；v2 只归档原始签名目录，包内容保存在持久目录 `packages/`。
+- 新目录全部包准备好后才切换 `current.json`；失败保留上版。已缓存且摘要一致的版本无需访问开发者仓库；新增作者服务或未缓存版本仍需原附件可用。
+- 下架只停止列出，保留旧包 URL 和学校已有安装，不破坏考试中的展示。
 
-- `Novora-Themes`：目录、固定提交采集器、版本不可变检查、构建/签名流水线及独立网站。
-- `Novora-telemetry/exam-board-telemetry-author`：GitHub PR 审核接口/页面、快照验证与持久化、公共目录及固定包服务。
-- `Novora-development/novora-main-latest`：公开清单兼容读取、完整资源下载与摘要验证、实际 manifest 入口、下架处理与缓存模板隔离。
-- 工作区根 README：增加网站位置索引。
+## 发布顺序
 
-原作者端数据库管理 API 保留给未启用 GitHub 模式的旧部署。启用新模式后，数据库手工发布不是公开目录的依据。
+1. **先部署支持 v1/v2 的作者端**，保留原持久卷和公钥，检查旧目录可正常读取。
+2. 合并官方仓库的 v2 发布改动，配置既有 `marketplace` Environment 与签名 Secret；main 必须通过 verify。
+3. 确认公开 `marketplace-<SHA>` Release 有签名 `marketplace.json`；官方示例独立附件齐全。
+4. 作者端同步成功，确认清单 SHA 和模板资源均可读，再检查网站和学校安装。学校安装协议未改变，本轮不要求新增学校配置。当前学校代码已内置信任官方发布公钥；只有自建签名者或轮换公钥才需设置 `VITE_TEMPLATE_MARKETPLACE_TRUSTED_KEYS` 并重新构建。
+5. 香港反代继续同时转发清单和资源路径，保留 CORS、安全头、MIME 与固定版本缓存语义；在真实学校网络检查一次安装与断网运行。
 
-## 已获得的本地证据
+开发者投稿格式见 [MARKETPLACE-PUBLISHING.md](MARKETPLACE-PUBLISHING.md)，作者端部署见其 `docs/GITHUB-MARKETPLACE.md`。
 
-- SDK 全部 33 项测试及 Harness 冒烟检查通过；固定提交采集使用临时本地 Git 仓库映射验证，不执行第三方模板构建脚本。
-- 跨三个项目实际运行：构建 → 每版本与完整快照签名 → 持久化 → 无数据库 HTTP 分发 → 学校验签/摘要验证 → 三个官方包安装、激活与索引恢复。
-- 作者端定向检查覆盖错误签名、不可覆盖旧版本、同步离线保留、清单切换、Release 附件下载不带 GitHub Token、全部下架仍保留旧包 URL，以及过期 PR SHA / 检查不全 / GitHub 合并失败的拒绝行为。
-- 网站已实际检查桌面及 390px 手机视口、搜索、分类空状态、详情和版本选择；作者端审核页使用模拟 GitHub 数据检查，不是真实远程 PR 操作。
-- Chromium 实测作者端跨域模板能完成 MessagePort 握手；直接打开模板时读取临时 localStorage 标记被 SecurityError 拒绝。
-- Chromium 使用实际学校安装器、Cache Storage 和 Service Worker 安装教室时序：脚本/样式渲染、快照时钟更新正常；浏览器切至离线后重新加载仍完成握手；直接打开缓存入口不能读取学校域临时 localStorage 标记。
-- 缓存模板响应在导航前内嵌 HTML 引用及 CSS 依赖，再通过 HTTP sandbox 隔离。学校宿主只有先确认新版 Service Worker 的隔离响应，才允许该缓存导航。旧缓存也经过同一处理；不修改原签名包字节。
+## 本地重现签名到学校安装
 
-### 验证边界与现有失败
-
-- 主应用旧 `templateMarketplace.test.ts` 有两项存量断言仍绑定旧目录数量/默认版本：期待 3 项但现有目录为 6 项，期待 phase-zero 1.0.1 但默认为 1.0.2。本次没有把现有模板版本或测试期望改回旧值；该文件其余 5 项通过。
-- 当前浏览器离线实测使用现有官方静态脚本包；缓存响应内嵌器尚未实现跨文件 ES module 导入图的离线重写。社区模板应提交已打包的 JavaScript 产物，并在合并前实际检查学校端离线运行；元数据校验不能替代这一运行验收。
-- 未执行真实 GitHub 审核/Actions/Release 发布、生产反向代理、CF 缓存规则和大陆学校网络验收。
-- 本地签名联调只使用临时测试密钥，不能用这份样例快照替代生产发布。
-
-## 维护者的上线顺序
-
-1. 将这三个项目的候选改动按各自仓库审查、提交、推送并部署；代码推送与生产部署分别确认。
-2. 在 Themes 仓库创建 `marketplace` Environment，限制 main，配置 Ed25519 PKCS#8 PEM 的 `MARKETPLACE_SIGNING_KEY` Secret；main 开启 PR 审核和必需的 `verify` 检查。维护者审核工作流、发布工具与目录变更。
-3. 让 `Publish marketplace` 生成一次正式 `marketplace-<40位SHA>` Release，确认附件 `marketplace.json` 完整且公开。
-4. 在作者服务设置仓库、对应公钥、专用 GitHub Token 和持久目录。Compose 的 author 是唯一自动同步写入者；不要再启用第二个共享目录写入进程。
-5. 香港反向代理同时转发 `/api/template-marketplace` 与 `/template-packages/`，保留 CORS、MIME、安全头与固定版本缓存语义。首次同步成功后，确认作者端显示的公开 SHA 与 Release 一致。
-6. 学校构建前设置 `VITE_TEMPLATE_MARKETPLACE_TRUSTED_KEYS` 为对应发布公钥（SPKI DER base64，多个用逗号分隔；未配置会拒绝远程模板），然后发布学校前端及新版 Service Worker，在真实学校网络执行一次预览、安装、启用、刷新、断网重载与恢复。旧 Service Worker 未提供隔离响应时，缓存模板会拒绝启动而不是开放同源权限。
-7. 把 `website/` 独立静态部署，配置 `config.json` 指向同一作者接口；检查网站与学校看到的清单版本一致。
-
-详细环境变量、Token 权限、备份与恢复见作者端 `docs/GITHUB-MARKETPLACE.md`；投稿与发布见 [MARKETPLACE-PUBLISHING.md](MARKETPLACE-PUBLISHING.md)；网站部署见 [website/README.md](../website/README.md)。
-
-## 重现最关键的联调
-
-先在作者端执行 `npm run build:server`；在学校主应用执行 `npx tsc -p tsconfig.test.json` 和 `node scripts/prepare-test-output.cjs`。然后在本仓库执行：
+先编译作者端 `npm run build:server`。学校端使用已编译、与当前安装器源码一致的 `.test-check` 产物；如尚无产物，运行既有测试编译与准备脚本。然后在本仓库：
 
 ```bash
 npm run tools:build
-node scripts/check-marketplace-delivery.mjs ../Novora-telemetry/exam-board-telemetry-author ../Novora-development/novora-main-latest
+node scripts/check-marketplace-delivery.mjs <author-root> <school-root>
 ```
 
-加 `--serve` 会保留本地样例分发服务，固定监听 `127.0.0.1:5191`。该脚本的学校缓存适配为内存模拟；真实 Chromium 缓存/离线证据单列于上文，不混为同一次检查。
+联调仅使用临时密钥和目录，将官方独立附件模拟为 Release 下载，实际经过作者端持久化、HTTP 分发、学校验签、目录摘要验证、安装、激活与索引恢复。社区附件校验、离线复用及失败不切换由定向测试覆盖。此联调不代替远程 Actions、真实 Release 权限与校园网络验收，也不重测学校的完整浏览器离线渲染。
