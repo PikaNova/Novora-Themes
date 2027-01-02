@@ -10,15 +10,19 @@ test('merged catalog produces complete packages without changing source files', 
   const before = structuredClone(catalog);
   const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'b'.repeat(40));
   assert.deepEqual(catalog, before);
-  assert.equal(bundle.packages.length, 1);
+  const releases = catalog.templates.flatMap((template: any) =>
+    template.versions.filter((release: any) => !['unpublished', 'revoked'].includes(release.status)),
+  );
+  assert.equal(bundle.packages.length, releases.length);
   for (const template of bundle.catalog.templates) {
-    const release = template.versions[0];
-    const pkg = bundle.packages.find((pkg) => pkg.templateId === template.id)!;
-    assert.equal(release.sourceRef, 'b'.repeat(40));
-    assert.equal(release.manifestPath, 'manifest.json');
-    assert.equal(release.artifact?.baseUrl, `/template-packages/${template.id}/${release.version}/`);
-    assert.equal(release.artifact?.sha256, hashBundleFiles(pkg.files));
-    assert.deepEqual(release.artifact.files, pkg.files.map((file) => file.path).sort());
+    for (const release of template.versions) {
+      const pkg = bundle.packages.find((pkg) => pkg.templateId === template.id && pkg.version === release.version)!;
+      assert.equal(release.sourceRef, 'b'.repeat(40));
+      assert.equal(release.manifestPath, 'manifest.json');
+      assert.equal(release.artifact?.baseUrl, `/template-packages/${template.id}/${release.version}/`);
+      assert.equal(release.artifact?.sha256, hashBundleFiles(pkg.files));
+      assert.deepEqual(release.artifact.files, pkg.files.map((file) => file.path).sort());
+    }
   }
   catalog.templates.forEach((template: any) =>
     template.versions.forEach((release: any) => (release.status = 'unpublished')),

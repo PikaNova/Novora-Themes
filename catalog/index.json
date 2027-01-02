@@ -18,6 +18,14 @@
           "manifestPath": "public/templates/phase-zero/1.0.1/manifest.json",
           "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
           "sourceRef": "8afef97"
+        },
+        {
+          "version": "1.0.2",
+          "status": "submitted",
+          "templateApiVersion": 1,
+          "manifestPath": "public/templates/phase-zero/1.0.2/manifest.json",
+          "sourceRepository": "https://github.com/PikaNova/Novora-Themes",
+          "sourceRef": "cfb5e3f3ed7ec45cae804fa6258c960118924b45"
         }
       ],
       "description": "深色大字与清晰时序，专注眼前这一场考试。"
