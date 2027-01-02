@@ -7,7 +7,16 @@ const bundle = await buildMarketplaceBundle(
   process.cwd(),
   JSON.parse(await readFile('catalog/index.json', 'utf8')),
   revision || '',
+  {
+    writeOfficialAsset: async (name, bytes) => {
+      const directory = path.join(path.dirname(output), 'official-packages');
+      await mkdir(directory, { recursive: true });
+      await writeFile(path.join(directory, name), bytes);
+    },
+  },
 );
 await mkdir(path.dirname(output), { recursive: true });
 await writeFile(output, JSON.stringify(bundle));
-console.log(`Prepared ${bundle.packages.length} packages at ${revision}`);
+console.log(
+  `Prepared ${bundle.catalog.templates.reduce((sum, template) => sum + template.versions.length, 0)} packages at ${revision}`,
+);

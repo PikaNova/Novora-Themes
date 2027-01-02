@@ -26,7 +26,9 @@ for (const template of previous.templates)
     for (const key of ['sourceRepository', 'sourceRef', 'manifestPath', 'templateApiVersion'])
       if (next[key] !== release[key])
         throw new Error(`${template.id}@${release.version}: immutable ${key}; use a new version`);
-    if (release.sourceRepository === 'https://github.com/PikaNova/Novora-Themes') {
+    if (['tag', 'name', 'size', 'sha256'].some((key) => next.releaseAsset?.[key] !== release.releaseAsset?.[key]))
+      throw new Error(`${template.id}@${release.version}: immutable Release attachment; use a new version`);
+    if (!release.releaseAsset && release.sourceRepository === 'https://github.com/PikaNova/Novora-Themes') {
       const directory = path.posix.dirname(release.manifestPath);
       const changes = execFileSync('git', ['diff', '--name-only', base, 'HEAD', '--', directory], {
         encoding: 'utf8',

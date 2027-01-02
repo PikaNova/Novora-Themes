@@ -36,7 +36,13 @@ process.env.HOST = '127.0.0.1';
 delete process.env.DATABASE_URL;
 const snapshot = await load(authorRoot, 'server-dist/api/_marketplaceSnapshot.js');
 const signedBundle = JSON.parse(await readFile(published, 'utf8'));
-await snapshot.installMarketplaceSnapshot(signedBundle);
+assert.equal(signedBundle.bundleVersion, 2);
+assert.equal('packages' in signedBundle, false);
+await snapshot.installMarketplaceSnapshot(signedBundle, async (url, init) => {
+  assert.equal(new Headers(init?.headers).has('authorization'), false);
+  const name = decodeURIComponent(new URL(url).pathname.split('/').at(-1));
+  return new Response(await readFile(path.join(directory, 'official-packages', name)));
+});
 const { startServer } = await load(authorRoot, 'server-dist/server-runtime.js');
 const { default: handler } = await load(authorRoot, 'server-dist/api/template-marketplace.js');
 const server = startServer({
@@ -59,7 +65,7 @@ try {
       process.env.TEMPLATE_MARKETPLACE_PUBLIC_KEYS,
     ]),
     {
-      loaded: signedBundle.packages.length,
+      loaded: signedBundle.catalog.templates.reduce((sum, template) => sum + template.versions.length, 0),
       skipped: 0,
     },
   );

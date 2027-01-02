@@ -30,7 +30,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: marketplace-candidate
-          path: artifacts/marketplace-candidate.json
+          path: |
+            artifacts/marketplace-candidate.json
+            artifacts/official-packages/
           retention-days: 7
   publish:
     needs: prepare
@@ -54,7 +56,7 @@ jobs:
       - run: npm run marketplace:publish
         env:
           MARKETPLACE_SIGNING_KEY: ${{ secrets.MARKETPLACE_SIGNING_KEY }}
-      - name: Publish complete immutable snapshot
+      - name: Publish signed directory and official assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: marketplace-${{ github.sha }}
@@ -65,4 +67,9 @@ jobs:
           fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "Marketplace $GITHUB_SHA" --notes "Generated from merged template catalog."
           gh release upload "$TAG" artifacts/marketplace.json --clobber
+          if [ -d artifacts/official-packages ]; then
+            for asset in artifacts/official-packages/*.novora-template.json; do
+              [ -f "$asset" ] && gh release upload "$TAG" "$asset" --clobber
+            done
+          fi
           gh release edit "$TAG" --draft=false --latest=false

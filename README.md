@@ -122,7 +122,7 @@ http://127.0.0.1:5173/template-harness.html?template=my-template&version=1.0.0
 
 ## 发布协作模式
 
-作者在自己的 GitHub 仓库开发模板，向本仓库 `catalog/index.json` 提交固定版本与完整提交 SHA 的 PR。维护者在 GitHub 或作者端审核；合并后由 Actions 自动构建、签名并发布，作者端同步成功后向学校和网站提供同一目录。作者不需要登录服务器或手动导入签名记录。
+作者在自己的仓库开发并构建模板，用 `npm run package:template -- <产物目录> <输出.novora-template.json>` 打包后上传到自己的 GitHub Release。向本仓库 `catalog/index.json` 仅提交版本、完整源码 SHA、附件 Tag/名称/大小/SHA-256 等元数据。维护者在 GitHub 或作者端审核；合并后 Actions 校验附件并签名发布目录，不收录或重新打包社区模板源码。作者端校验缓存全部新包后才更新学校和网站使用的清单。
 
 - 投稿格式与发布设置：[中央目录与发布](docs/MARKETPLACE-PUBLISHING.md)。
 - 独立模板网站：[website/](website/)，可单独静态部署，提供浏览、详情和投稿入口。

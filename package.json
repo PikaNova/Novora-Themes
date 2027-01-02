@@ -21,7 +21,8 @@
     "marketplace:validate": "npm run tools:build && node .tools/scripts/validate-marketplace-catalog.js",
     "marketplace:sign": "npm run tools:build && node .tools/scripts/sign-template-release.js",
     "marketplace:build": "npm run tools:build && node .tools/scripts/build-marketplace.js",
-    "marketplace:publish": "npm run tools:build && node .tools/scripts/publish-marketplace.js"
+    "marketplace:publish": "npm run tools:build && node .tools/scripts/publish-marketplace.js",
+    "package:template": "npm run tools:build && node .tools/scripts/package-template.js"
   },
   "keywords": [
     "novora",
