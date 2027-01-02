@@ -10,7 +10,13 @@ test('v2 directory keeps official assets separate and leaves the source catalog 
   const catalog = JSON.parse(await readFile('catalog/index.json', 'utf8'));
   const before = structuredClone(catalog);
   const assets = new Map<string, Buffer>();
+  const runtimePackages: Array<{
+    templateId: string;
+    version: string;
+    files: Array<{ path: string; base64: string }>;
+  }> = [];
   const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'b'.repeat(40), {
+    collectRuntimePackage: (pkg) => runtimePackages.push(pkg),
     writeOfficialAsset: async (name, bytes) => {
       assets.set(name, bytes);
     },
@@ -21,6 +27,8 @@ test('v2 directory keeps official assets separate and leaves the source catalog 
   for (const template of bundle.catalog.templates)
     for (const release of template.versions) {
       const pkg = parseReleasePackage(assets.get(`${template.id}-${release.version}.novora-template.json`)!);
+      const runtime = runtimePackages.find((pkg) => pkg.templateId === template.id && pkg.version === release.version);
+      assert.deepEqual(runtime?.files, pkg.files, 'runtime gets the exact bytes of the published attachment');
       assert.equal(release.sourceRef, 'b'.repeat(40));
       assert.equal(release.manifestPath, 'manifest.json');
       assert.equal(release.artifact?.baseUrl, `/template-packages/${template.id}/${release.version}/`);
@@ -74,7 +82,11 @@ test('community submission downloads the exact developer Release asset without r
     ],
   };
   let downloads = 0;
+  let runtimeFiles: Array<{ path: string; base64: string }> = [];
   const options = {
+    collectRuntimePackage: (pkg: { files: typeof runtimeFiles }) => {
+      runtimeFiles = pkg.files;
+    },
     fetcher: (async (url, init) => {
       downloads++;
       assert.equal(url, releaseAssetUrl(release.sourceRepository, asset.tag, asset.name));
@@ -87,6 +99,11 @@ test('community submission downloads the exact developer Release asset without r
   };
   const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'c'.repeat(40), options);
   assert.equal(downloads, 1);
+  assert.deepEqual(
+    runtimeFiles,
+    value.files,
+    'community runtime uses the downloaded developer package, not source/build output',
+  );
   assert.equal('packages' in bundle, false);
   const published = bundle.catalog.templates[0].versions[0];
   assert.equal(published.sourceRef, release.sourceRef);

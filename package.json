@@ -22,7 +22,9 @@
     "marketplace:sign": "npm run tools:build && node .tools/scripts/sign-template-release.js",
     "marketplace:build": "npm run tools:build && node .tools/scripts/build-marketplace.js",
     "marketplace:publish": "npm run tools:build && node .tools/scripts/publish-marketplace.js",
-    "package:template": "npm run tools:build && node .tools/scripts/package-template.js"
+    "package:template": "npm run tools:build && node .tools/scripts/package-template.js",
+    "marketplace:preview": "npm run tools:build && node scripts/render-marketplace-previews.mjs",
+    "test:runtime": "npm run tools:build && node --test tests/marketplaceRuntime.test.mjs"
   },
   "keywords": [
     "novora",
@@ -45,6 +47,7 @@
     "prettier": "^3.5.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "typescript": "^5.5.0"
+    "typescript": "^5.5.0",
+    "playwright": "1.66.1"
   }
 }

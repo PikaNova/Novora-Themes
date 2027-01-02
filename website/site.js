@@ -21,7 +21,82 @@ function safeUrl(value, base) {
     return null;
   }
 }
+const sceneLabels = { before: '候考', live: '考试中', ended: '已结束' };
+function runtimeShots(item) {
+  const p = item.release.artifact?.preview;
+  if (
+    !p ||
+    p.source !== 'runtime-v1' ||
+    p.width !== 1920 ||
+    p.height !== 1080 ||
+    p.packageSha256 !== item.release.artifact?.sha256
+  )
+    return null;
+  const result = {};
+  for (const scene of Object.keys(sceneLabels)) {
+    const value = p.images?.[scene];
+    if (typeof value !== 'string') return null;
+    const url = safeUrl(value, config.catalogUrl);
+    if (!url) return null;
+    const parsed = new URL(url),
+      parts = parsed.pathname.split('/');
+    if (
+      parsed.origin !== new URL(config.catalogUrl).origin ||
+      parts.length !== 6 ||
+      parts[1] !== 'template-previews' ||
+      !/^[a-f0-9]{40}$/.test(parts[2]) ||
+      parts[3] !== item.template.id ||
+      parts[4] !== item.release.version ||
+      parts[5] !== scene + '.png' ||
+      parsed.search ||
+      parsed.hash
+    )
+      return null;
+    result[scene] = url;
+  }
+  return result;
+}
+function runtimeGallery(parent, item) {
+  const shots = runtimeShots(item);
+  if (!shots) return false;
+  const controls = node('div', undefined, 'filters preview-scenes');
+  controls.setAttribute('role', 'group');
+  controls.setAttribute('aria-label', '预览场景');
+  const image = node('img', undefined, 'detail-shot');
+  image.width = 1920;
+  image.height = 1080;
+  const failure = node('p', '运行预览图加载失败，请稍后重试。', 'status');
+  failure.hidden = true;
+  const select = (scene) => {
+    image.hidden = false;
+    failure.hidden = true;
+    image.src = shots[scene];
+    image.alt = item.template.name + ' · ' + sceneLabels[scene] + '运行截图';
+    for (const button of controls.children) button.setAttribute('aria-pressed', String(button.dataset.scene === scene));
+  };
+  for (const [scene, label] of Object.entries(sceneLabels)) {
+    const button = node('button', label);
+    button.type = 'button';
+    button.dataset.scene = scene;
+    button.onclick = () => select(scene);
+    controls.append(button);
+  }
+  image.onerror = () => {
+    image.hidden = true;
+    failure.hidden = false;
+  };
+  select('live');
+  parent.append(
+    controls,
+    image,
+    failure,
+    node('p', '自动运行截图 · 1920 × 1080 · v' + item.release.version, 'detail-copy'),
+  );
+  return true;
+}
 function screenshot(item) {
+  const generated = runtimeShots(item);
+  if (generated) return generated.live;
   const preview = item.manifest?.previews?.[0];
   if (preview) {
     const url = safeUrl(preview, item.baseUrl);
@@ -116,8 +191,10 @@ function renderDetail(id, version) {
   const grid = node('div', undefined, 'detail-grid');
   const main = node('div');
   const info = node('aside', undefined, 'detail-info');
-  if (item && release.version === item.release.version) attachImage(main, item, 'detail-shot');
-  else main.append(node('p', '历史版本效果请查看对应源码与作者说明。', 'status'));
+  if (!runtimeGallery(main, { template, release })) {
+    if (item && release.version === item.release.version) attachImage(main, item, 'detail-shot');
+    else main.append(node('p', '这个版本暂未提供预览图。', 'status'));
+  }
   if (release.notes) main.append(node('h2', '版本说明'), node('p', release.notes, 'detail-copy'));
   main.append(node('p', '截图用于展示布局；实际考试内容、时间、品牌和控制功能由 Novora 宿主提供。', 'detail-copy'));
   info.append(node('h2', '模板信息'));

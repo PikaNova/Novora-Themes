@@ -22,6 +22,14 @@ export interface MarketplaceReleaseSignature {
   signedPayloadVersion: 1;
 }
 
+export interface MarketplacePreview {
+  source: 'runtime-v1';
+  width: 1920;
+  height: 1080;
+  packageSha256: string;
+  images: { before: string; live: string; ended: string };
+}
+
 export interface MarketplaceArtifact {
   format: typeof MARKETPLACE_ARTIFACT_FORMAT;
   path?: string;
@@ -29,6 +37,7 @@ export interface MarketplaceArtifact {
   sha256: string;
   files?: string[];
   download?: ReleaseDownload;
+  preview?: MarketplacePreview;
 }
 
 export interface MarketplaceRelease {
