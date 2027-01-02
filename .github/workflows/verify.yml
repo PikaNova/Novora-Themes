@@ -40,5 +40,28 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Install Chromium and CJK fonts
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Runtime failure regression
+        run: bash scripts/run-preview-isolated.sh npm run test:runtime
+
+      - name: Build exact marketplace candidate
+        run: npm run marketplace:build
+
+      - name: Run templates and generate previews
+        run: bash scripts/run-preview-isolated.sh npm run marketplace:preview
+
+      - name: Keep runtime evidence (including failures)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: template-runtime-evidence
+          path: artifacts/template-previews/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Formatting
         run: npm run format:check

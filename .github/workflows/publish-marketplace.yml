@@ -32,10 +32,51 @@ jobs:
           name: marketplace-candidate
           path: |
             artifacts/marketplace-candidate.json
+            artifacts/runtime-packages.json
             artifacts/official-packages/
           retention-days: 7
-  publish:
+  runtime:
     needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: marketplace-candidate
+          path: artifacts
+      - name: Install Chromium and CJK fonts
+        run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y fonts-noto-cjk
+      # No signing secret or write token enters the job that runs template code.
+      - run: bash scripts/run-preview-isolated.sh npm run marketplace:preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: template-runtime-evidence
+          path: artifacts/template-previews/
+          retention-days: 7
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marketplace-verified
+          path: |
+            artifacts/marketplace-verified.json
+            artifacts/official-packages/
+          retention-days: 7
+          if-no-files-found: error
+  publish:
+    needs: runtime
     environment: marketplace
     permissions:
       contents: write
@@ -51,7 +92,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
-          name: marketplace-candidate
+          name: marketplace-verified
           path: artifacts
       - run: npm run marketplace:publish
         env:

@@ -674,3 +674,12 @@ code {
     scroll-behavior: auto !important;
   }
 }
+.preview-scenes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.detail-shot {
+  height: auto;
+}

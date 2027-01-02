@@ -74,6 +74,8 @@ npm run package:template -- /path/to/my-theme/dist artifacts/my-theme-1.0.0.novo
 
 将成品附件上传到自己仓库的固定版本 GitHub Release，再向本仓库的 `catalog/index.json` 提交元数据 PR。社区模板不向本仓库上传源码或成品包。具体字段、校验步骤和更新规则见 [模板投稿指南](docs/MARKETPLACE-PUBLISHING.md)。
 
+Actions 会真实运行成品附件并生成市场三场景截图，见[自动运行检查与截图](docs/RUNTIME-PREVIEWS.md)。
+
 合并后需等待自动发布和公共目录更新，网站与学校端才会看到新版本。开发者应保留已上架的 Release 附件，不替换同版本内容。
 
 ## 目录导航

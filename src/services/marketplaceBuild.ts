@@ -15,6 +15,11 @@ import { validateTemplateImport } from './templateImport.js';
 const officialRepository = 'https://github.com/PikaNova/Novora-Themes';
 type BuildOptions = {
   fetcher?: typeof fetch;
+  collectRuntimePackage?: (pkg: {
+    templateId: string;
+    version: string;
+    files: Array<{ path: string; base64: string }>;
+  }) => void;
   writeOfficialAsset?: (name: string, bytes: Buffer) => Promise<void>;
 };
 /** Validate finished developer assets as data. Never clone, build or execute third-party sources. */
@@ -84,6 +89,7 @@ export async function buildMarketplaceBundle(
       const digest = hashReleaseFiles(files);
       if (release.status === 'published' && release.artifact?.sha256 !== digest)
         throw new Error('Previously published package was modified');
+      options.collectRuntimePackage?.({ templateId: template.id, version: release.version, files });
       // School signing payload has a fixed top-level schema. Keep delivery metadata inside artifact.
       const normalized = {
         version: release.version,
