@@ -34,7 +34,32 @@ export async function buildMarketplaceBundle(
   if (!validation.ok) throw new Error(validation.errors.join('; '));
   const catalog: MarketplaceCatalog = structuredClone(validation.catalog);
   for (const template of catalog.templates) {
-    template.versions = template.versions.filter((release) => !['revoked', 'unpublished'].includes(release.status));
+    for (const release of template.versions) {
+      if (
+        release.status === 'revoked' &&
+        !catalog.securityUpdates?.some(
+          (update) =>
+            update.templateId === template.id &&
+            update.version === release.version &&
+            update.sourceRepository === release.sourceRepository &&
+            update.status === 'revoked' &&
+            (!release.artifact?.sha256 || update.artifactSha256 === release.artifact.sha256),
+        )
+      )
+        throw new Error('Revoked releases require a matching release safety statement');
+    }
+    template.versions = template.versions.filter(
+      (release) =>
+        !['revoked', 'unpublished'].includes(release.status) &&
+        !catalog.securityUpdates?.some(
+          (update) =>
+            update.templateId === template.id &&
+            update.version === release.version &&
+            update.sourceRepository === release.sourceRepository &&
+            update.status === 'revoked',
+        ),
+    );
+
     for (const release of template.versions) {
       let bytes: Buffer;
       let download;

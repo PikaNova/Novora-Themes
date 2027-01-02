@@ -142,3 +142,41 @@ test('data-only packages reject traversal, links disguised as resources and miss
     /missing entry/,
   );
 });
+
+test('safety statements survive an empty catalog without downloading or executing revoked packages', async () => {
+  const catalog = JSON.parse(await readFile('catalog/index.json', 'utf8'));
+  const template = catalog.templates[0];
+  const release = template.versions[0];
+  catalog.templates = [
+    {
+      ...template,
+      versions: [{ ...release, status: 'revoked', revokedAt: '2027-01-02T00:00:00Z', revokeReason: 'Unsafe runtime' }],
+    },
+  ];
+  await assert.rejects(buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40)), /safety statement/);
+  catalog.securityUpdates = [
+    {
+      schemaVersion: 1,
+      templateId: template.id,
+      version: release.version,
+      sourceRepository: release.sourceRepository,
+      artifactSha256: 'a'.repeat(64),
+      sequence: 1,
+      status: 'revoked',
+      issuedAt: '2027-01-02T00:00:00Z',
+      reason: 'Unsafe template runtime',
+    },
+  ];
+  const bundle = await buildMarketplaceBundle(process.cwd(), catalog, 'd'.repeat(40), {
+    fetcher: async () => assert.fail('Revocation must not fetch an unsafe package'),
+    collectRuntimePackage: () => assert.fail('Revocation must not execute an unsafe package'),
+    writeOfficialAsset: async () => assert.fail('Revocation must not repackage an unsafe package'),
+  });
+  assert.equal(bundle.catalog.templates.length, 0);
+  assert.deepEqual(bundle.catalog.securityUpdates, catalog.securityUpdates);
+  const invalid = structuredClone(catalog);
+  invalid.securityUpdates[0].sequence = 0;
+  await assert.rejects(buildMarketplaceBundle(process.cwd(), invalid, 'd'.repeat(40)), /safety statement/);
+  invalid.securityUpdates = [catalog.securityUpdates[0], catalog.securityUpdates[0]];
+  await assert.rejects(buildMarketplaceBundle(process.cwd(), invalid, 'd'.repeat(40)), /Duplicate/);
+});

@@ -1,3 +1,4 @@
+import { isMarketplaceSecurityUpdate, securityUpdateSigningPayload } from '../src/shared/marketplaceSecurity.js';
 import { readFile, writeFile } from 'node:fs/promises';
 import { createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { canonicalJson, signMarketplaceRelease } from '../src/shared/templateMarketplace.js';
@@ -16,6 +17,19 @@ for (const template of bundle.catalog.templates) {
     if (release.releaseAsset || !release.artifact?.download || !release.artifact.files?.length)
       throw new Error('Candidate is missing verified Release metadata');
     return signMarketplaceRelease(release, key);
+  });
+}
+if (bundle.catalog.securityUpdates) {
+  bundle.catalog.securityUpdates = bundle.catalog.securityUpdates.map((update) => {
+    if (!isMarketplaceSecurityUpdate(update)) throw new Error('Invalid release safety statement');
+    return {
+      ...update,
+      signature: {
+        algorithm: 'ed25519' as const,
+        publicKey: createPublicKey(key).export({ format: 'der', type: 'spki' }).toString('base64'),
+        value: sign(null, Buffer.from(securityUpdateSigningPayload(update)), key).toString('base64'),
+      },
+    };
   });
 }
 const unsigned = { ...bundle };
