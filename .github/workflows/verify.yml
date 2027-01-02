@@ -44,6 +44,8 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           sudo apt-get install -y fonts-noto-cjk
+      - name: Allow installed Chromium sandbox namespaces
+        run: bash scripts/setup-preview-sandbox.sh
 
       - name: Runtime failure regression
         run: bash scripts/run-preview-isolated.sh npm run test:runtime
