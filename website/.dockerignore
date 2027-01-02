@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!nginx.conf
+!index.html
+!site.css
+!site.js
+!config.json
+!assets/
+!assets/**
