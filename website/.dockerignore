@@ -7,3 +7,6 @@
 !config.json
 !assets/
 !assets/**
+!favicon.svg
+!favicon.ico
+!apple-touch-icon.png

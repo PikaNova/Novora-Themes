@@ -82,12 +82,10 @@ button:disabled {
   letter-spacing: -1px;
 }
 .brand-mark {
-  font-size: 32px;
-  font-weight: 900;
-  line-height: 1;
-}
-.brand-mark span {
-  color: var(--ink);
+  display: block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
 }
 .brand-divider {
   height: 20px;
@@ -550,7 +548,8 @@ code {
     font-size: 12px;
   }
   .brand-mark {
-    display: none;
+    width: 28px;
+    height: 28px;
   }
   .brand-divider {
     margin: 0 2px;

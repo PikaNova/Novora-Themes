@@ -9,6 +9,8 @@ const types = {
   '.js': 'text/javascript',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
 };
 createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;

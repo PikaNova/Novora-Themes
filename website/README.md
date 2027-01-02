@@ -2,6 +2,8 @@
 
 本目录是可独立部署的静态站点，无账号、审核数据库或学校安装逻辑。与学校端读取同一份作者端公开目录。
 
+标签页、页头与 Apple 主屏幕图标沿用工作区 `Novora-Icon-Pack` 品牌素材；图标随网站一起部署，无需请求外部图标服务。
+
 ## Docker Compose 部署（自有服务器）
 
 服务器需已安装 Docker Engine 和 Compose 插件。将整个 `website/` 文件夹上传到服务器即可，不需要仓库其他目录、Node.js 或数据库。
@@ -50,7 +52,7 @@ docker compose logs --tail=100 website
 
 ## 其他静态托管
 
-Vercel Root Directory 选择 `website`，无需 Build Command。其他静态托管只需上传 `index.html`、`site.css`、`site.js`、`config.json` 和 `assets/`，不上传部署文件。路由使用 hash，无需 SPA 重写。
+Vercel Root Directory 选择 `website`，无需 Build Command。其他静态托管只需上传 `index.html`、`site.css`、`site.js`、`config.json`、`favicon.svg`、`favicon.ico`、`apple-touch-icon.png` 和 `assets/`，不上传部署文件。路由使用 hash，无需 SPA 重写。
 
 站点不保存凭证、不实时查询 GitHub；投稿按钮跳到公开仓库。
 
