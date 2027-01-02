@@ -34,6 +34,6 @@ npm run marketplace:preview
 
 Windows 已有 Chrome 时，可设置 `PLAYWRIGHT_CHANNEL=chrome` 做本地功能验证；仅运行自己信任的模板。Linux CI 使用 Playwright 配套 Chromium、中文字体及进程级网络隔离入口，不使用该 channel。
 
-产物在 `artifacts/template-previews/`。`marketplace-candidate.json` 是待运行目录，`runtime-packages.json` 是仅供 CI 使用的实际包数据；通过后生成 `marketplace-verified.json`。正式 v2 目录仍使用开发者 Release 附件，不收录社区模板成品包。不要将测试生成物或内部交付报告提交到公开仓库。
+产物在 `artifacts/template-previews/`。`marketplace-candidate.json` 是待运行目录，`runtime-packages.json` 是仅供 CI 使用的实际包数据；通过后生成 `marketplace-verified.json`。正式 v2 目录仍使用开发者 Release 附件，不收录社区模板成品包。
 
 自动检查用于发现运行失败、核心值未更新和明显显示问题；投稿前仍需人工检查视觉效果、在实际宿主中的安装和离线运行。
